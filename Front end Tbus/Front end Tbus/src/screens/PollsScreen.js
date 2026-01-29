@@ -15,7 +15,7 @@ import {
 
 import {
   getActivePollsWithOptions,
-  getOptionsByPollId, // ✅ نجيب الخيارات لو ما كانت جاية ضمن poll
+  getOptionsByPollId, 
   voteAsync,
 } from "../api/poll.service";
 
@@ -60,7 +60,7 @@ const pickOptionText = (o) =>
       ""
   ).trim();
 
-// ✅ جرّبي تلتقطي الخيارات من أي اسم ممكن داخل poll
+
 const pickOptionsFromPoll = (p) => {
   const candidates = [
     p?.pollOptions,
@@ -80,11 +80,8 @@ const pickOptionsFromPoll = (p) => {
   return [];
 };
 
-// =======================
-// ✅ studentId helpers (بدون ما نخرب شغل قديم)
-// =======================
+
 async function readStudentIdFromStorage() {
-  // 1) مفاتيح مباشرة
   const keys = ["@studentId", "studentId", "@StudentId", "StudentId"];
   for (const k of keys) {
     const raw = await AsyncStorage.getItem(k);
@@ -92,7 +89,6 @@ async function readStudentIdFromStorage() {
     if (id) return id;
   }
 
-  // 2) لو مخزنين user كـ JSON
   const userKeys = ["@user", "user", "@currentUser", "currentUser"];
   for (const k of userKeys) {
     const raw = await AsyncStorage.getItem(k);
@@ -108,7 +104,6 @@ async function readStudentIdFromStorage() {
       );
       if (id) return id;
     } catch {
-      // ignore
     }
   }
 
@@ -127,16 +122,14 @@ export default function PollsScreen({ route }) {
 
   const [votingKey, setVotingKey] = useState(null);
 
-  // ✅ نخزن الخيارات لكل pollId هون
   const [optionsByPollId, setOptionsByPollId] = useState({});
-  const [loadingOptions, setLoadingOptions] = useState({}); // pollId -> boolean
+  const [loadingOptions, setLoadingOptions] = useState({}); 
 
   const showAlert = (title, message) => {
     if (Platform.OS === "web") window.alert(`${title}\n\n${message}`);
     else Alert.alert(title, message);
   };
 
-  // ✅ إذا ما انبعت studentId من الراوت، نجيبه من AsyncStorage (بعدة مفاتيح)
   useEffect(() => {
     const loadStudentId = async () => {
       try {
@@ -157,14 +150,12 @@ export default function PollsScreen({ route }) {
     try {
       setLoading(true);
 
-      const res = await getActivePollsWithOptions(); // ✅ polls + (maybe options)
+      const res = await getActivePollsWithOptions(); 
       const arr = normalizeArray(res);
 
-      // فقط الاستطلاعات المفتوحة
       const onlyActive = arr.filter((p) => !pickIsClosed(p));
       setPolls(onlyActive);
 
-      // ✅ خزّني الخيارات اللي بالفعل وصلت من الباك ضمن poll (إذا موجودة)
       const seed = {};
       for (const p of onlyActive) {
         const pid = pickPollId(p);
@@ -185,18 +176,14 @@ export default function PollsScreen({ route }) {
 
   useEffect(() => {
     loadPolls();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ✅ إذا في استطلاع ما عنده خيارات، نجيبها من endpoint getOptionsByPollId
   const ensureOptionsForPoll = async (poll) => {
     const pid = pickPollId(poll);
     if (!pid) return;
 
-    // إذا عندنا خيارات مسبقاً، لا تعيد fetch
     if (Array.isArray(optionsByPollId[pid]) && optionsByPollId[pid].length) return;
 
-    // إذا أصلاً عم نحملها
     if (loadingOptions[pid]) return;
 
     try {
@@ -207,14 +194,12 @@ export default function PollsScreen({ route }) {
 
       setOptionsByPollId((prev) => ({ ...prev, [pid]: arr }));
     } catch {
-      // ما نخرب الشاشة—بس خليها فاضية
       setOptionsByPollId((prev) => ({ ...prev, [pid]: [] }));
     } finally {
       setLoadingOptions((prev) => ({ ...prev, [pid]: false }));
     }
   };
 
-  // ✅ بعد ما polls تتحدث، جيبي خيارات كل Poll اللي ناقصها
   useEffect(() => {
     if (!polls.length) return;
 
@@ -229,7 +214,6 @@ export default function PollsScreen({ route }) {
         ensureOptionsForPoll(p);
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [polls]);
 
   const onRefresh = async () => {
@@ -254,7 +238,6 @@ export default function PollsScreen({ route }) {
     const pid = pickPollId(poll);
     const oid = pickOptionId(opt);
 
-    // ✅ أهم تعديل: قبل التصويت نحاول نجيب studentId لو مش موجود
     const sid = await ensureStudentIdBeforeVote();
 
     if (!sid) {
@@ -279,7 +262,6 @@ export default function PollsScreen({ route }) {
     try {
       setVotingKey(key);
 
-      // ✅ نرسل sid المؤكد
       await voteAsync(sid, pid, oid);
 
       showAlert(

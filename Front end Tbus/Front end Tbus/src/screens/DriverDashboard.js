@@ -15,10 +15,8 @@ import {
 import colors from "../config/theme";
 import { useLanguage } from "../contexts/LanguageContext";
 
-// Trips API (موجود عندك)
 import { editTrip, getAllTrips, pickTripId } from "../api/trip.service";
 
-// LostItems API (مفترض موجود عندك)
 import { getAllLostItems } from "../api/lostItem.service";
 
 function showAlert(title, message) {
@@ -71,7 +69,6 @@ const pickLostBus = (x) =>
   x?.TripBusId ??
   "";
 
-// لو البلاغ مخزن كنص Description مثل: "Bus:12 | Phone:..."
 const parseBusFromDescription = (desc) => {
   const s = String(desc ?? "");
   const m =
@@ -106,7 +103,6 @@ export default function DriverDashboard({ navigation }) {
 
   const [startingTripKey, setStartingTripKey] = useState(""); // لمنع تكرار الضغط
 
-  // ===== Load driver info (id) =====
   useEffect(() => {
     (async () => {
       const u = await getStoredUser();
@@ -121,7 +117,6 @@ export default function DriverDashboard({ navigation }) {
         u?.UserId ??
         null;
 
-      // لو ما عرفناه من user، نتركه null (بس غالباً عندك)
       setDriverId(id != null ? String(id) : null);
     })();
   }, []);
@@ -135,13 +130,11 @@ export default function DriverDashboard({ navigation }) {
 
       setTrips(listTrips);
 
-      // lost items
       let allLost = [];
       try {
         const li = await getAllLostItems();
         allLost = Array.isArray(li) ? li : Array.isArray(li?.data) ? li.data : [];
       } catch (e) {
-        // إذا endpoint غير جاهز، ما نكسر الشاشة
         allLost = [];
       }
       setLostItems(allLost);
@@ -165,7 +158,6 @@ export default function DriverDashboard({ navigation }) {
     }
   }, [loadAll]);
 
-  // ===== Filter driver trips =====
   const myTrips = useMemo(() => {
     if (!driverId) return [];
     return (trips || []).filter((x) => String(pickDriverId(x)) === String(driverId));
@@ -180,7 +172,6 @@ export default function DriverDashboard({ navigation }) {
     return set;
   }, [myTrips]);
 
-  // ===== Stats =====
   const stats = useMemo(() => {
     let scheduled = 0,
       running = 0,
@@ -204,7 +195,6 @@ export default function DriverDashboard({ navigation }) {
     };
   }, [myTrips]);
 
-  // ===== Lost items: only related to driver's buses =====
   const myLostItems = useMemo(() => {
     if (!myBusIds || myBusIds.size === 0) return [];
     return (lostItems || []).filter((x) => {
@@ -216,9 +206,7 @@ export default function DriverDashboard({ navigation }) {
     });
   }, [lostItems, myBusIds]);
 
-  // ===== GPS + Start Trip =====
   const requestGpsAndGetLocation = async () => {
-    // Web fallback
     if (Platform.OS === "web") {
       return await new Promise((resolve, reject) => {
         if (!navigator?.geolocation) return reject(new Error("Geolocation not supported"));
@@ -230,7 +218,6 @@ export default function DriverDashboard({ navigation }) {
       });
     }
 
-    // Expo (recommended)
     try {
       const Location = require("expo-location");
       const { status } = await Location.requestForegroundPermissionsAsync();
@@ -244,7 +231,6 @@ export default function DriverDashboard({ navigation }) {
       });
       return pos?.coords;
     } catch (e) {
-      // إذا expo-location مش مركب
       throw new Error(
         t(
           "ميزة GPS غير جاهزة. ثبّتي expo-location أو فعّلي geolocation.",
@@ -264,25 +250,22 @@ export default function DriverDashboard({ navigation }) {
     try {
       setStartingTripKey(key);
 
-      // 1) GPS
       const coords = await requestGpsAndGetLocation();
 
-      // 2) Update status (لو الـ API بدعم)
-      // نحافظ على نفس payload الحالي بدون ما نخرب
+      
       const payload = {
         ...trip,
-        id: tripId, // دعم قديم
+        id: tripId, 
         tripId: tripId,
         busId: String(busId ?? trip?.busId ?? trip?.BusId ?? ""),
         driverId: String(driverId ?? trip?.driverId ?? trip?.DriverId ?? ""),
         tripTime: String(pickScheduleTime(trip) ?? ""),
-        status: "InProgress", // جرّبي: "Running" إذا الباك متوقعها
+        status: "InProgress", 
       };
 
       try {
         await editTrip(payload);
       } catch (e) {
-        // إذا ما في endpoint للتعديل/الستاتس، على الأقل GPS جاهز
       }
 
       showAlert(
@@ -347,7 +330,7 @@ export default function DriverDashboard({ navigation }) {
 
       <HeaderTabs />
 
-      {/* ===== Stats (مختصر) ===== */}
+      {}
       <View style={styles.statsRow}>
         <View style={styles.statCard}>
           <Text style={styles.statNum}>{stats.total}</Text>
@@ -367,7 +350,7 @@ export default function DriverDashboard({ navigation }) {
         </View>
       </View>
 
-      {/* ===== TAB: Trips ===== */}
+      {}
       {tab === "trips" && (
         <>
           {driverId ? (

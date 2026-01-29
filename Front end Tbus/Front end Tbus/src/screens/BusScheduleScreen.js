@@ -23,7 +23,7 @@ const formatDateTime = (iso) => {
 };
 
 const norm = (s) => String(s || "").trim().toLowerCase();
-const isScheduled = (s) => norm(s).includes("sched"); // Scheduled
+const isScheduled = (s) => norm(s).includes("sched"); 
 
 const toInt = (v) => {
   const n = Number(v);
@@ -39,7 +39,6 @@ const normalizeTrip = (t) => {
     busId: toInt(t?.busId ?? t?.BusId ?? 0),
     driverId: toInt(t?.driverId ?? t?.DriverId ?? 0),
 
-    // لو الباك اند رجّع اسماء مستقبلاً
     driverName: String(t?.driverName ?? t?.DriverName ?? ""),
     busNumber: String(t?.busNumber ?? t?.BusNumber ?? ""),
   };
@@ -70,7 +69,7 @@ export default function BusScheduleScreen() {
   }, [language]);
 
   const [trips, setTrips] = useState([]);
-  const [driverNames, setDriverNames] = useState({}); // ✅ { [driverId]: "Driver One" }
+  const [driverNames, setDriverNames] = useState({}); 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -83,7 +82,6 @@ export default function BusScheduleScreen() {
       const arr = Array.isArray(data) ? data.map(normalizeTrip) : [];
       setTrips(arr);
 
-      // ✅ اجلب أسماء السائقين (مرة واحدة)
       const ids = Array.from(
         new Set(arr.map((x) => toInt(x.driverId)).filter((id) => id > 0))
       );
@@ -91,7 +89,6 @@ export default function BusScheduleScreen() {
       if (ids.length === 0) {
         setDriverNames({});
       } else {
-        // ✅ لا نخلي الشاشة توقف إذا واحد فشل
         const results = await Promise.all(
           ids.map(async (id) => {
             try {
@@ -121,7 +118,6 @@ export default function BusScheduleScreen() {
 
   useEffect(() => {
     loadAllTrips();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const scheduledTrips = useMemo(() => {
@@ -136,7 +132,6 @@ export default function BusScheduleScreen() {
       String(trip.driverName ?? "").trim() ||
       String(driverNames?.[driverId] ?? "").trim();
 
-    // ✅ مرّر اسم السائق للصفحة الثانية كمان
     navigation.navigate("SeatReservation", {
       selectedTrip: { ...trip, driverName },
     });

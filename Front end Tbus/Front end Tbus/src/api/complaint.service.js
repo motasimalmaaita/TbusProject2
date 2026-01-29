@@ -58,7 +58,6 @@ async function tryPut(paths) {
 
 /**
  * POST /api/Complaint/:SubmitComplaint
- * ✅ لازم attachmentUrl بالاسم نفسه
  */
 export async function submitComplaint({ studentId, title, description, attachmentUrl }) {
   const sid = Number(studentId);
@@ -120,10 +119,7 @@ export async function getAllComplaints() {
   ]);
 }
 
-/**
- * ✅ PUT /api/Complaint/Update:ComplaintStatus(Id)
- * swagger: complaintId (query) + status (query)
- */
+
 export async function updateComplaintStatus({ complaintId, status }) {
   const cid = Number(complaintId);
   const st = String(status ?? "").trim();

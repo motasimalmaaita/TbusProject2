@@ -19,12 +19,9 @@ import { getAllTrips } from "../api/trip.service";
 import colors from "../config/theme";
 import { useLanguage } from "../contexts/LanguageContext";
 
-// Google Maps API Key - يجب استبداله بمفتاحك الخاص
-const GOOGLE_MAPS_API_KEY = "YOUR_GOOGLE_MAPS_API_KEY"; // ⚠️ استبدل هذا بمفتاحك
+const GOOGLE_MAPS_API_KEY = "YOUR_GOOGLE_MAPS_API_KEY"; 
 
-// ---------------------
-// Helpers
-// ---------------------
+
 const asArray = (res) => {
   if (Array.isArray(res)) return res;
   if (Array.isArray(res?.data)) return res.data;
@@ -47,7 +44,6 @@ function uniq(arr) {
   return Array.from(new Set(arr.filter(Boolean)));
 }
 
-// تطبيع بيانات الباص حتى تكون ثابتة بالشاشة
 function normalizeBus(x) {
   return {
     id: pickBusId(x),
@@ -72,16 +68,11 @@ export default function BusTrackingScreen() {
   const [busLocation, setBusLocation] = useState(null);
   const [loadingLocation, setLoadingLocation] = useState(false);
 
-  // =========================
-  // ✅ Load buses (student-safe)
-  // - نحاول GetAllBuse (للأدمن)
-  // - إذا 403/Forbidden: fallback من trips -> busIds -> GetBuseById
-  // =========================
+
   const loadBuses = async () => {
     setLoadingBuses(true);
     setBusesError("");
 
-    // 1) Try Admin endpoint
     try {
       const data = await getAllBuses();
       const list = asArray(data);
@@ -100,7 +91,6 @@ export default function BusTrackingScreen() {
         msg.toLowerCase().includes("forbidden") ||
         msg.includes("صلاحية");
 
-      // لو مش 403 (يعني فشل عام) نعرض الرسالة وما نكمل fallback
       if (!looksForbidden) {
         setBusesError(
           language === "ar"
@@ -112,12 +102,10 @@ export default function BusTrackingScreen() {
       }
     }
 
-    // 2) ✅ Student fallback: Trips -> BusIds -> GetBusById
     try {
       const tripsData = await getAllTrips();
       const trips = asArray(tripsData);
 
-      // 🔥 مهم: استخراج busId من trips
       const busIds = uniq(
         trips.map((t) => toInt(t?.busId ?? t?.BusId ?? t?.busID ?? t?.BusID ?? 0))
       );
@@ -128,16 +116,13 @@ export default function BusTrackingScreen() {
         return;
       }
 
-      // جلب تفاصيل الباصات
       const details = await Promise.all(
         busIds.map(async (id) => {
           try {
             const b = await getBusById(id);
-            // أحياناً يرجع {id:..} داخل data
             const obj = b?.data ?? b;
             return normalizeBus(obj);
           } catch {
-            // لو فشل BusById نرجع أقل شيء ID
             return { id, busNumber: "", route: "", currentLocation: "", capacity: null, availableSeats: null };
           }
         })
@@ -158,12 +143,9 @@ export default function BusTrackingScreen() {
 
   useEffect(() => {
     loadBuses();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // =========================
-  // ✅ Load bus location (busId)
-  // =========================
+  
   const loadBusLocation = async (busId) => {
     try {
       setLoadingLocation(true);
@@ -183,7 +165,6 @@ export default function BusTrackingScreen() {
     loadBusLocation(selectedBusId);
     const interval = setInterval(() => loadBusLocation(selectedBusId), 5000);
     return () => clearInterval(interval);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedBusId]);
 
   const onRefresh = async () => {

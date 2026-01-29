@@ -43,7 +43,7 @@ function pickUserName(u) {
   );
 }
 
-/** ✅ إشعار للأدمن: fire-and-forget */
+
 async function notifyAdminsReservationEvent({ title, message, senderUserId }) {
   try {
     await notifyAllAdmins({
@@ -54,11 +54,11 @@ async function notifyAdminsReservationEvent({ title, message, senderUserId }) {
       senderUserId: toInt(senderUserId) || 0,
     });
   } catch {
-    // ignore
+   
   }
 }
 
-// ====== GET: جلب حجوزات طالب ======
+
 export const getStudentReservations = async (studentId) => {
   try {
     const sid = toInt(studentId);
@@ -71,7 +71,7 @@ export const getStudentReservations = async (studentId) => {
   }
 };
 
-// ====== GET: جلب حجوزات حسب الرحلة ======
+
 export const getAllReservationsByTrip = async (tripId) => {
   try {
     const tid = toInt(tripId);
@@ -84,7 +84,7 @@ export const getAllReservationsByTrip = async (tripId) => {
   }
 };
 
-// ====== GET: المقاعد المتاحة حسب الرحلة ======
+
 export const getAvailableSeats = async (tripId) => {
   try {
     const tid = toInt(tripId);
@@ -97,9 +97,7 @@ export const getAvailableSeats = async (tripId) => {
   }
 };
 
-// ====== POST: حجز مقعد ======
-// Swagger: POST /api/SeatReservation/ReserveSeat
-// (غالباً Query Params: studentId, tripId, seatNumber)
+
 export const reserveSeat = async ({ studentId, tripId, seatNumber }) => {
   try {
     const sid = toInt(studentId);
@@ -110,7 +108,6 @@ export const reserveSeat = async ({ studentId, tripId, seatNumber }) => {
       params: { studentId: sid, tripId: tid, seatNumber: seat },
     });
 
-    // ✅ إشعار للأدمن بعد نجاح الحجز
     const me = await getCurrentUser();
     const senderUserId = pickUserId(me) || sid;
     const studentName = pickUserName(me);
@@ -132,8 +129,6 @@ export const reserveSeat = async ({ studentId, tripId, seatNumber }) => {
   }
 };
 
-// ====== PUT: تغيير مقعد ======
-// Swagger: PUT /api/SeatReservation/Change:SeatAsync(reservationId, newSeatNumber)
 export const changeSeatAsync = async ({ reservationId, newSeatNumber, studentId, tripId }) => {
   try {
     const rid = toInt(reservationId);
@@ -143,7 +138,7 @@ export const changeSeatAsync = async ({ reservationId, newSeatNumber, studentId,
       params: { reservationId: rid, newSeatNumber: seat },
     });
 
-    // ✅ إشعار للأدمن بعد نجاح التعديل
+   
     const me = await getCurrentUser();
     const senderUserId = pickUserId(me) || toInt(studentId);
     const studentName = pickUserName(me);
@@ -166,8 +161,7 @@ export const changeSeatAsync = async ({ reservationId, newSeatNumber, studentId,
   }
 };
 
-// ====== PUT: إلغاء الحجز ======
-// Swagger: PUT /api/SeatReservation/CancelReservationAsync(reservationId)
+
 export const cancelReservationAsync = async ({ reservationId, studentId, tripId, seatNumber }) => {
   try {
     const rid = toInt(reservationId);
@@ -176,7 +170,7 @@ export const cancelReservationAsync = async ({ reservationId, studentId, tripId,
       params: { reservationId: rid },
     });
 
-    // ✅ إشعار للأدمن بعد نجاح الإلغاء
+    
     const me = await getCurrentUser();
     const senderUserId = pickUserId(me) || toInt(studentId);
     const studentName = pickUserName(me);

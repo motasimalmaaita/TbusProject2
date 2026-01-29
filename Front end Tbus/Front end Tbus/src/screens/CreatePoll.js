@@ -23,14 +23,13 @@ import {
   pickOptionId,
   pickOptionText,
   pickPollId as pickPollIdFromService,
-  pickVoteCount, // ✅ نستخدمه لعرض الخيارات + voteCount
+  pickVoteCount, 
   updatePoll,
 } from "../api/poll.service";
 
 import colors from "../config/theme";
 import { useLanguage } from "../contexts/LanguageContext";
 
-// ✅ Notifications (SAFE): لا تعمل import لدالة قد تكون غير موجودة
 import * as notificationApi from "../api/notification.service";
 
 const DRAFT_KEY = "poll_create_draft_v1";
@@ -55,11 +54,9 @@ export default function CreatePoll({ route }) {
 
   const [deletingId, setDeletingId] = useState(null);
 
-  // Edit mode
   const [editingPollId, setEditingPollId] = useState(null);
   const isEditing = Boolean(editingPollId);
 
-  // ✅ Results / Options UI
   const [expandedPollId, setExpandedPollId] = useState(null); // pollId
   const [optionsByPollId, setOptionsByPollId] = useState({}); // pollId -> options[]
   const [loadingOptionsByPollId, setLoadingOptionsByPollId] = useState({}); // pollId -> boolean
@@ -91,11 +88,7 @@ export default function CreatePoll({ route }) {
     );
   };
 
-  // =========================================================
-  // ✅ إشعار للطلاب (SAFE + Fire-and-forget)
-  // ✅ نفس منطق الإعلان اللي اشتغل: Audience = "Student"
-  // - لا يوقف إنشاء الاستطلاع لو فشل الإشعار
-  // =========================================================
+  
   const notifyStudentsFireAndForget = (pollQuestion) => {
     const q = normalizeText(pollQuestion);
 
@@ -106,10 +99,8 @@ export default function CreatePoll({ route }) {
           ? `تم نشر استبيان جديد: ${q || "استبيان"}`
           : `A new poll has been published: ${q || "Poll"}`,
 
-      // ✅ لازم يطابق Enum تبعكم
       type: "NewPoll",
 
-      // معلومات مساعدة (إذا backend بتحتاجها)
       senderUserId: adminId || 0,
       receiverRole: "Student",
       sentAt: new Date().toISOString(),
@@ -118,28 +109,23 @@ export default function CreatePoll({ route }) {
 
     setTimeout(async () => {
       try {
-        // 1) أفضل خيار عندك الآن: notifyAllStudents (ممكن تكون موجودة عندك)
         const notifyAllStudentsFn = notificationApi?.notifyAllStudents;
         if (typeof notifyAllStudentsFn === "function") {
           await notifyAllStudentsFn(payload);
           return;
         }
 
-        // 2) أو sendNotificationToMany(Audience, payload) أو sendNotificationToMany(payload, Audience)
         const sendToManyFn = notificationApi?.sendNotificationToMany;
         if (typeof sendToManyFn === "function") {
-          // ✅ نفس اللي اشتغل مع الإعلان: Audience = Student
           try {
             await sendToManyFn("Student", payload);
             return;
           } catch {
-            // بعض النسخ ممكن تكون (payload, Audience)
             await sendToManyFn(payload, "Student");
             return;
           }
         }
 
-        // 3) أو sendToRole(role, payload)
         const sendToRoleFn = notificationApi?.sendToRole;
         if (typeof sendToRoleFn === "function") {
           await sendToRoleFn("Student", payload);
@@ -151,7 +137,6 @@ export default function CreatePoll({ route }) {
     }, 0);
   };
 
-  // إضافة خيار محليًا
   const addOptionLocal = () => {
     const opt = normalizeText(optionText);
     if (!opt) return;
@@ -185,7 +170,6 @@ export default function CreatePoll({ route }) {
     } catch {}
   };
 
-  // Draft (فقط لو مش editing)
   useEffect(() => {
     const saveDraft = async () => {
       try {
@@ -197,7 +181,6 @@ export default function CreatePoll({ route }) {
     saveDraft();
   }, [question, startTime, endTime, selectedDays, options, isEditing]);
 
-  // Load draft
   useEffect(() => {
     const loadDraft = async () => {
       try {
@@ -225,7 +208,6 @@ export default function CreatePoll({ route }) {
         0
     );
 
-  // Create response pollId
   const extractPollId = (createRes) => {
     if (typeof createRes === "number") return createRes;
 
@@ -260,7 +242,6 @@ export default function CreatePoll({ route }) {
     loadActivePolls();
   }, []);
 
-  // لو السيرفر ما رجّع id: نعمل fetch ونجيب آخر poll بنفس السؤال للأدمن
   const findLatestCreatedPollId = async (qText) => {
     const q = normalizeText(qText).toLowerCase();
     try {
@@ -335,14 +316,12 @@ export default function CreatePoll({ route }) {
     try {
       setSaving(true);
 
-      // 1) create
       const created = await createPoll(payload);
       let pollId = extractPollId(created);
 
       setCreatedOk(true);
       setTimeout(() => setCreatedOk(false), 1500);
 
-      // 2) fallback pollId
       if (!pollId) {
         pollId = await findLatestCreatedPollId(payload.question);
       }
@@ -355,7 +334,6 @@ export default function CreatePoll({ route }) {
             : "Poll created but we couldn't get pollId to add options. Backend must return id."
         );
 
-        // ✅ إشعار للطلاب حتى لو ما قدرنا نضيف الخيارات
         notifyStudentsFireAndForget(payload.question);
 
         await resetForm();
@@ -363,7 +341,6 @@ export default function CreatePoll({ route }) {
         return;
       }
 
-      // 3) add options
       const failed = await pushOptionsToServer(pollId, options);
 
       if (failed.length > 0) {
@@ -382,10 +359,8 @@ export default function CreatePoll({ route }) {
         );
       }
 
-      // ✅ إشعار للطلاب (Fire-and-forget) — مهم: NewPoll + Student
       notifyStudentsFireAndForget(payload.question);
 
-      // ✅ بعد الإنشاء، نظف الكاش للخيارات
       setOptionsByPollId((prev) => {
         const next = { ...prev };
         delete next[pollId];
@@ -416,7 +391,7 @@ export default function CreatePoll({ route }) {
     setEditingPollId(pid);
     setQuestion(normalizeText(poll?.question ?? poll?.Question));
     setOptionText("");
-    setOptions([]); // نستخدمها كخيارات جديدة فقط
+    setOptions([]); 
     showAlert(
       language === "ar" ? "تم" : "Done",
       language === "ar" ? "تم تفعيل وضع التعديل ✏️" : "Edit mode enabled ✏️"
@@ -472,7 +447,6 @@ export default function CreatePoll({ route }) {
         );
       }
 
-      // ✅ نحدّث كاش الخيارات
       setOptionsByPollId((prev) => {
         const next = { ...prev };
         delete next[pid];
@@ -553,7 +527,6 @@ export default function CreatePoll({ route }) {
           await resetForm();
         }
 
-        // ✅ نظف التفاصيل إذا كانت مفتوحة على نفس الاستطلاع
         if (expandedPollId === pid) setExpandedPollId(null);
 
         setOptionsByPollId((prev) => {
@@ -625,9 +598,7 @@ export default function CreatePoll({ route }) {
     );
   };
 
-  // =========================
-  // ✅ تحميل خيارات الاستطلاع + نتائج التصويت (voteCount)
-  // =========================
+
   const ensureOptionsLoaded = async (pollId) => {
     const pid = Number(pollId);
     if (!pid) return;

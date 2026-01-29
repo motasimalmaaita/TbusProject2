@@ -22,7 +22,6 @@ import {
 
 import { useLanguage } from "../contexts/LanguageContext";
 
-// ✅ إشعارات
 import {
   sendNotificationToMany,
   sendNotificationToStudent,
@@ -86,35 +85,33 @@ export default function ManageLostItems() {
   const { language } = useLanguage();
   const t = (ar, en) => (language === "ar" ? ar : en);
 
-  const [tab, setTab] = useState("reports"); // reports | announcements
+  const [tab, setTab] = useState("reports"); 
 
-  // ===== Reports state =====
+ 
   const [lostItems, setLostItems] = useState([]);
   const [loadingReports, setLoadingReports] = useState(true);
   const [savingId, setSavingId] = useState(null);
   const [searchReports, setSearchReports] = useState("");
 
-  // ===== Announcements state =====
+  
   const [annLoading, setAnnLoading] = useState(true);
   const [annSaving, setAnnSaving] = useState(false);
   const [annDeletingId, setAnnDeletingId] = useState(null);
   const [annSearch, setAnnSearch] = useState("");
   const [annList, setAnnList] = useState([]);
 
-  // form
+  
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [busNumber, setBusNumber] = useState("");
   const [time, setTime] = useState("");
 
-  // ✅ رسالة داخل الصفحة بدل Alert (مفيد على الويب)
   const [annNotice, setAnnNotice] = useState({ type: "", text: "" });
   const showNotice = (type, text) => {
     setAnnNotice({ type, text });
     setTimeout(() => setAnnNotice({ type: "", text: "" }), 3500);
   };
 
-  // ✅ admin user info (عشان senderUserId)
   const [adminUserId, setAdminUserId] = useState(0);
 
   useEffect(() => {
@@ -134,22 +131,18 @@ export default function ManageLostItems() {
           setAdminUserId(Number(id) || 0);
         }
       } catch {
-        // ignore
       }
     };
     loadAdmin();
   }, []);
 
-  // =========================
-  // Fetch Reports
-  // =========================
+  
   const fetchLostItems = async () => {
     try {
       setLoadingReports(true);
       const res = await getAllLostItems();
       const arr = asArray(res);
 
-      // نستبعد الإعلانات
       const onlyStudentReports = arr.filter(
         (x) => !pickDesc(x).startsWith("ANNOUNCEMENT|")
       );
@@ -161,14 +154,11 @@ export default function ManageLostItems() {
     }
   };
 
-  // =========================
-  // Fetch Announcements
-  // =========================
+  
   const fetchAnnouncements = async () => {
     try {
       setAnnLoading(true);
       const data = await getFoundAnnouncements();
-      // بعض الخدمات ترجع {data: []}
       const arr = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
       setAnnList(arr);
     } catch (e) {
@@ -183,9 +173,7 @@ export default function ManageLostItems() {
     fetchAnnouncements();
   }, []);
 
-  // =========================
-  // Reports filtering
-  // =========================
+ 
   const filteredReports = useMemo(() => {
     const q = searchReports.trim().toLowerCase();
     if (!q) return lostItems;
@@ -204,9 +192,7 @@ export default function ManageLostItems() {
     });
   }, [lostItems, searchReports]);
 
-  // =========================
-  // Announcements filtering
-  // =========================
+ 
   const filteredAnnouncements = useMemo(() => {
     const q = annSearch.trim().toLowerCase();
     if (!q) return annList;
@@ -222,9 +208,7 @@ export default function ManageLostItems() {
     });
   }, [annList, annSearch]);
 
-  // =========================
-  // ✅ إرسال إشعار للطالب عند تحديث حالة البلاغ (Fire-and-forget)
-  // =========================
+  
   const notifyStudentStatusUpdated = async (item, newStatus) => {
     try {
       const studentId = Number(pickStudentId(item)) || 0;
@@ -239,7 +223,6 @@ export default function ManageLostItems() {
           ? `تم تحديث حالة بلاغك إلى: ${newStatus}${itemName}`
           : `Your report status was updated to: ${newStatus}${itemName}`;
 
-      // ✅ لا توقف اليوزر إذا فشل الإشعار
       await sendNotificationToStudent(studentId, {
         title,
         message: msg,
@@ -255,9 +238,7 @@ export default function ManageLostItems() {
     }
   };
 
-  // =========================
-  // Update status for report
-  // =========================
+  
   const setStatus = async (item, newStatus) => {
     const itemId = pickId(item);
     if (!itemId) return;
@@ -273,7 +254,6 @@ export default function ManageLostItems() {
         )
       );
 
-      // ✅ إشعار للطالب نفسه فقط (Fire-and-forget)
       notifyStudentStatusUpdated(item, newStatus);
     } catch (e) {
       console.log("UPDATE STATUS ERROR:", e?.message || e);
@@ -286,9 +266,7 @@ export default function ManageLostItems() {
     }
   };
 
-  // =========================
-  // ✅ إرسال إشعار لكل الطلاب عند نشر إعلان
-  // =========================
+
   const notifyAllStudentsNewAnnouncement = async (ttl, msg) => {
     try {
       await sendNotificationToMany("students", {
@@ -306,9 +284,7 @@ export default function ManageLostItems() {
     }
   };
 
-  // =========================
-  // Create Announcement
-  // =========================
+  
   const handleCreateAnnouncement = async () => {
     setAnnNotice({ type: "", text: "" });
 
@@ -335,7 +311,6 @@ export default function ManageLostItems() {
 
       showNotice("success", t("تم نشر الإعلان ✅", "Announcement published ✅"));
 
-      // ✅ إشعار لكل الطلاب (Fire-and-forget)
       notifyAllStudentsNewAnnouncement(
         language === "ar" ? "إعلان جديد" : "New Announcement",
         `${ttl} - ${msg}`
@@ -358,9 +333,7 @@ export default function ManageLostItems() {
     }
   };
 
-  // =========================
-  // Delete Announcement (حذف فعلي + Refresh)
-  // =========================
+ 
   const handleDeleteAnnouncement = async (item) => {
     const id = pickId(item);
     if (!id) return;
@@ -368,20 +341,16 @@ export default function ManageLostItems() {
     try {
       setAnnDeletingId(id);
 
-      // ✅ حذف من السيرفر
       await deleteLostItem(id);
 
-      // ✅ تحديث محلي سريع
       setAnnList((prev) => prev.filter((x) => String(pickId(x)) !== String(id)));
 
-      // ✅ تأكيد من السيرفر
       await fetchAnnouncements();
 
       showNotice("success", t("تم حذف الإعلان ✅", "Announcement deleted ✅"));
     } catch (e) {
       console.log("DELETE ANN ERROR:", e?.message || e);
 
-      // ✅ لو كان انحذف مسبقًا: احذفيه من الواجهة واعملي Refresh
       const msg = String(e?.message || "");
       if (msg.includes("404")) {
         setAnnList((prev) => prev.filter((x) => String(pickId(x)) !== String(id)));

@@ -27,7 +27,7 @@ const asArray = (res) => {
 };
 
 /**
- * ✅ Admin: Get all feedbacks
+ *  Admin: Get all feedbacks
  * GET /api/Feedbacks/Get:AllFeedbacks
  */
 export const getAllFeedbacks = async () => {
@@ -40,7 +40,7 @@ export const getAllFeedbacks = async () => {
 };
 
 /**
- * ✅ Student: Get feedbacks by student
+ *  Student: Get feedbacks by student
  * GET /api/Feedbacks/Get:FeedbacksByStudent(Id)?id=1
  */
 export const getStudentFeedbacks = async (studentId) => {
@@ -53,14 +53,14 @@ export const getStudentFeedbacks = async (studentId) => {
     });
     return asArray(res?.data);
   } catch (err) {
-    // لو ما عند الطالب أي feedbacks يرجع [] بدل error
+ 
     if (err?.response?.status === 404) return [];
     throw extractError(err);
   }
 };
 
 /**
- * ✅ Admin: Delete feedback
+ * Admin: Delete feedback
  * DELETE /api/Feedbacks/Delete Feedback?id=8
  */
 export const deleteFeedback = async (id) => {
@@ -78,7 +78,7 @@ export const deleteFeedback = async (id) => {
 };
 
 /**
- * ✅ Student: Submit feedback
+ *  Student: Submit feedback
  * POST /api/Feedbacks/:SubmitFeedback
  */
 export const submitFeedback = async (payload = {}) => {

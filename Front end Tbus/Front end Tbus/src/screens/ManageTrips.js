@@ -23,10 +23,8 @@ import {
   pickTripId,
 } from "../api/trip.service";
 
-// ✅ إشعارات (In-App)
 import { notifyAllStudents, notifyUser } from "../api/notification.service";
 
-// ✅ للموبايل فقط
 import DateTimePicker from "@react-native-community/datetimepicker";
 
 function showAlert(title, message) {
@@ -36,7 +34,6 @@ function showAlert(title, message) {
 
 const normalizeStatus = (s) => String(s ?? "").trim().toLowerCase();
 
-// ✅ التقط الوقت من أي شكل (خصوصًا scheduleTime)
 const pickScheduleTime = (x) =>
   x?.scheduleTime ??
   x?.ScheduleTime ??
@@ -46,7 +43,6 @@ const pickScheduleTime = (x) =>
   x?.Time ??
   "-";
 
-/** ✅ تحويل Date إلى yyyy-mm-ddTHH:MM (مناسب لـ datetime-local) */
 const pad2 = (n) => String(n).padStart(2, "0");
 const dateToLocalInput = (d) => {
   if (!(d instanceof Date) || isNaN(d.getTime())) return "";
@@ -58,7 +54,6 @@ const dateToLocalInput = (d) => {
   return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
 };
 
-/** ✅ تحويل قيمة datetime-local إلى Date (Local) */
 const localInputToDate = (s) => {
   const v = String(s ?? "").trim();
   if (!v) return null;
@@ -67,20 +62,16 @@ const localInputToDate = (s) => {
   return d;
 };
 
-/** ✅ قيود مواعيد الرحلات */
 const BUSINESS_START_HOUR = 7; // 07:00
 const BUSINESS_END_HOUR = 16; // 16:00 (4PM)
 const FRIDAY = 5; // 0 Sun ... 5 Fri ... 6 Sat
 
-// ===========================
-// ✅ Helpers آمنة
-// ===========================
+
 const toInt = (x) => {
   const n = Number(x);
   return Number.isFinite(n) ? n : 0;
 };
 
-// ✅ مفتاح مقارنة وقت الرحلة بالدقيقة "YYYY-MM-DDTHH:MM"
 const toMinuteKey = (value) => {
   if (value == null) return "";
   const d = value instanceof Date ? value : new Date(String(value));
@@ -90,7 +81,6 @@ const toMinuteKey = (value) => {
   )}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 };
 
-// ✅ بصمة للرحلة حتى لو id=0 (للتعديل)
 const tripFingerprint = (trip) => {
   const bus = toInt(trip?.busId ?? trip?.BusId);
   const drv = toInt(trip?.driverId ?? trip?.DriverId);
@@ -103,7 +93,7 @@ export default function ManageTrips() {
   const { language } = useLanguage();
   const t = (ar, en) => (language === "ar" ? ar : en);
 
-  const [tab, setTab] = useState("list"); // list | form
+  const [tab, setTab] = useState("list"); 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -126,10 +116,8 @@ export default function ManageTrips() {
 
   const [form, setForm] = useState(emptyForm);
 
-  // ✅ نحتفظ ببصمة الرحلة الأصلية عند فتح edit (حتى لو id=0)
   const [editingFp, setEditingFp] = useState("");
 
-  // ✅ pickers للموبايل
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
 
@@ -217,7 +205,6 @@ export default function ManageTrips() {
     setTab("form");
   };
 
-  /** ✅ تحقّق قيود الوقت والتاريخ */
   const validateTripDateTime = () => {
     const dt = localInputToDate(form.tripTime);
     if (!dt) throw new Error(t("الوقت مطلوب", "Trip date/time is required"));
@@ -256,7 +243,6 @@ export default function ManageTrips() {
     }
   };
 
-  /** ✅ ممنوع نفس الباص بنفس الوقت */
   const validateNoBusOverlap = () => {
     const bus = toInt(form.busId);
     if (!bus) return;
@@ -311,7 +297,6 @@ export default function ManageTrips() {
   };
 
   const fireNotificationsAfterCreate = async ({ driverId, busId, tripTime }) => {
-    // ✅ إشعار للطلاب كلهم
     notifyAllStudents({
       type: "NewTrip",
       title: "New Trip Available",
@@ -320,7 +305,6 @@ export default function ManageTrips() {
       receiverRole: "Student",
     }).catch((e) => console.log("notifyAllStudents(NewTrip) failed:", e?.message || e));
 
-    // ✅ إشعار للسائق نفسه (رحلة جديدة مخصصة له)
     const drv = toInt(driverId);
     if (drv) {
       notifyUser(drv, {
@@ -346,7 +330,6 @@ export default function ManageTrips() {
       } else {
         await createTrip(form);
 
-        // ✅ بعد نجاح الإنشاء فقط
         fireNotificationsAfterCreate({
           driverId: form.driverId,
           busId: form.busId,
@@ -430,7 +413,6 @@ export default function ManageTrips() {
     </View>
   );
 
-  // ✅ للموبايل: اختيار تاريخ
   const onPickDate = (event, selected) => {
     setShowDatePicker(false);
     if (!selected) return;
@@ -450,7 +432,6 @@ export default function ManageTrips() {
     setForm((p) => ({ ...p, tripTime: dateToLocalInput(d) }));
   };
 
-  // ✅ للموبايل: اختيار وقت
   const onPickTime = (event, selected) => {
     setShowTimePicker(false);
     if (!selected) return;

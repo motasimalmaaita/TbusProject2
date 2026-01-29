@@ -12,13 +12,11 @@ import {
   View,
 } from "react-native";
 
-// ✅ دوال القراءة فقط
 import {
   getAllReservationsByTripAdmin,
   getStudentReservations,
 } from "../api/seatReservation.service";
 
-// ✅ إشعارات
 import { sendNotificationToStudent } from "../api/notification.service";
 
 import PrimaryButton from "../components/PrimaryButton";
@@ -26,7 +24,7 @@ import { weeklySchedule } from "../config/dummyData";
 import colors from "../config/theme";
 import { useLanguage } from "../contexts/LanguageContext";
 
-const STORAGE_KEY = "@admin_open_reservations"; // للأدمن فقط
+const STORAGE_KEY = "@admin_open_reservations"; 
 
 const toInt = (v) => {
   const n = Number(v);
@@ -37,7 +35,6 @@ export default function ManageReservations({ navigation }) {
   const { language } = useLanguage();
   const [activeTab, setActiveTab] = useState("openReservation");
 
-  // ====== Open/Close (ADMIN UI ONLY) ======
   const [selectedDay, setSelectedDay] = useState("saturday");
   const [selectedTime, setSelectedTime] = useState("");
   const [selectedBus, setSelectedBus] = useState("");
@@ -58,7 +55,6 @@ export default function ManageReservations({ navigation }) {
     "Bus 11",
   ];
 
-  // ====== View (READ ONLY) ======
   const [tripIdInput, setTripIdInput] = useState("3");
   const [studentIdInput, setStudentIdInput] = useState("");
   const [busFilter, setBusFilter] = useState("");
@@ -66,7 +62,6 @@ export default function ManageReservations({ navigation }) {
   const [loadingList, setLoadingList] = useState(false);
   const [reservations, setReservations] = useState([]);
 
-  // ✅ جديد: حالة إرسال إشعار لكل كرت (حتى ما ينضغط مرتين)
   const [sendingId, setSendingId] = useState(null);
 
   const dayNames = {
@@ -90,9 +85,7 @@ export default function ManageReservations({ navigation }) {
 
   const times = weeklySchedule[selectedDay] || [];
 
-  // =========================
-  // Load / Save open reservations (ADMIN UI ONLY)
-  // =========================
+ 
   useEffect(() => {
     (async () => {
       try {
@@ -110,9 +103,7 @@ export default function ManageReservations({ navigation }) {
     })();
   }, [openReservations]);
 
-  // =========================
-  // Admin UI: open / close reservation (LOCAL ONLY)
-  // =========================
+ 
   const handleOpenReservation = () => {
     if (!selectedDay || !selectedTime || !selectedBus) {
       Alert.alert(
@@ -187,9 +178,7 @@ export default function ManageReservations({ navigation }) {
     }
   };
 
-  // =========================
-  // Loaders (READ ONLY)
-  // =========================
+  
   const loadByTrip = async () => {
     const tripId = Number(tripIdInput);
     if (!Number.isFinite(tripId) || tripId <= 0) {
@@ -234,9 +223,6 @@ export default function ManageReservations({ navigation }) {
     }
   };
 
-  // =========================
-  // Helpers: normalize + detect bus field + studentId
-  // =========================
   const normalized = (v) => String(v ?? "").toLowerCase();
 
   const getBusFromReservation = (r) => {
@@ -255,7 +241,6 @@ export default function ManageReservations({ navigation }) {
   };
 
   const getStudentIdFromReservation = (r) => {
-    // 👇 جربي أكبر عدد احتمالات لأنه أحيانًا بيجي studentId أو StudentId أو studentID…
     return (
       r?.studentId ??
       r?.StudentId ??
@@ -316,11 +301,8 @@ export default function ManageReservations({ navigation }) {
     );
   }, [busFilter, reservations, filteredReservations]);
 
-  // =========================
-  // ✅ Send Notification (Admin -> Student)
-  // =========================
+  
   const sendDecisionNotification = async (reservation, type) => {
-    // type: "confirm" | "reject"
     const studentId = toInt(getStudentIdFromReservation(reservation));
     if (!studentId) {
       Alert.alert(
@@ -359,14 +341,12 @@ export default function ManageReservations({ navigation }) {
     try {
       setSendingId(String(reservation?.id ?? reservation?.Id ?? studentId));
 
-      // ✅ إرسال إشعار للطالب
       await sendNotificationToStudent(studentId, {
         title,
         message,
         sentAt: new Date().toISOString(),
       });
 
-      // ✅ تحديث محلي “شكلي” عالواجهة فقط (بدون كسر القراءة)
       setReservations((prev) =>
         (Array.isArray(prev) ? prev : []).map((x) => {
           const xid = x?.id ?? x?.Id;
@@ -389,9 +369,7 @@ export default function ManageReservations({ navigation }) {
     }
   };
 
-  // =========================
-  // UI
-  // =========================
+ 
   return (
     <ScrollView style={styles.container}>
       {/* Header */}

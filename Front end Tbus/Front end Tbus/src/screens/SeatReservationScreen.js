@@ -10,7 +10,6 @@ import colors from "../config/theme";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
 
-// ✅ إشعارات (طالب + أدمن)
 import { sendNotificationToAdmins, sendNotificationToStudent } from "../api/notification.service";
 
 const generateDummySeats = () => {
@@ -59,7 +58,6 @@ const formatDateTime = (iso) => {
   return d.toLocaleString();
 };
 
-// ✅ fallback قوي لليوزر آي دي
 async function getStoredUserIdFallback() {
   try {
     const raw = await AsyncStorage.getItem("user");
@@ -79,7 +77,6 @@ export default function SeatReservationScreen() {
 
   const selectedTrip = route?.params?.selectedTrip || null;
 
-  // ✅ userId الحقيقي للطالب (مش studentId)
   const [studentUserId, setStudentUserId] = useState(0);
 
   useEffect(() => {
@@ -96,7 +93,6 @@ export default function SeatReservationScreen() {
     }
   }, [user, route]);
 
-  // ============ Trip header labels ============
   const tripHeader = useMemo(() => {
     const busId = toInt(selectedTrip?.busId);
     const driverId = toInt(selectedTrip?.driverId);
@@ -124,20 +120,15 @@ export default function SeatReservationScreen() {
     };
   }, [selectedTrip, language]);
 
-  // ================= UI State =================
   const [selectedSeatId, setSelectedSeatId] = useState(null);
   const [seats, setSeats] = useState(generateDummySeats());
 
-  // ✅ قفل الحجز بعد التأكيد
   const [isLocked, setIsLocked] = useState(false);
 
-  // ✅ نخزن المقاعد اللي حجزناها
   const [reservedSeatIds, setReservedSeatIds] = useState([]);
 
-  // ✅ لمنع ضغطتين
   const [saving, setSaving] = useState(false);
 
-  // ✅ نحتفظ بالحجز الحالي المعروض (للإظهار فقط)
   const [currentReservation, setCurrentReservation] = useState(null);
 
   const selectedSeat = useMemo(() => {
@@ -153,10 +144,7 @@ export default function SeatReservationScreen() {
     else setSelectedSeatId(seat.id);
   };
 
-  /**
-   * ✅ Fire-and-forget notifications
-   * - لا تؤثر على أي شيء لو فشلت
-   */
+  
   const safeNotifyStudent = (payload) => {
     const uid = toInt(studentUserId);
     if (!uid) return;
@@ -190,14 +178,11 @@ export default function SeatReservationScreen() {
     }, 0);
   };
 
-  // =========================
-  // ✅ Helpers للتخزين
-  // =========================
+
   const upsertReservationForStudent = async (reservation) => {
     const json = await AsyncStorage.getItem(STORAGE_KEY);
     const list = Array.isArray(safeJsonParse(json, [])) ? safeJsonParse(json, []) : [];
 
-    // ✅ يدعم القديم والجديد
     const filtered = list.filter(
       (r) =>
         toInt(r?.studentUserId ?? r?.studentId) !== toInt(reservation?.studentUserId)
@@ -218,14 +203,11 @@ export default function SeatReservationScreen() {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
   };
 
-  // =========================
-  // ✅ تحميل الحجز السابق عند فتح/الرجوع للشاشة
-  // =========================
+ 
   const loadExistingReservation = useCallback(async () => {
     try {
       const uid = toInt(studentUserId);
       if (!uid) {
-        // لو لسه ما وصلنا userId، لا نعمل lock غلط
         setCurrentReservation(null);
         setIsLocked(false);
         setReservedSeatIds([]);
@@ -245,13 +227,11 @@ export default function SeatReservationScreen() {
         setCurrentReservation(null);
         setIsLocked(false);
         setReservedSeatIds([]);
-        // ما نغير seats هون عشان الديمو يضل ثابت
         return;
       }
 
       setCurrentReservation(last);
 
-      // قفل على المقعد المخزن
       const seatId = toInt(last?.seatId) || 0;
       const seatNumber = toInt(last?.seatNumber) || toInt(last?.seatNumber ?? last?.seatNumber) || 0;
 
@@ -269,7 +249,6 @@ export default function SeatReservationScreen() {
       setIsLocked(true);
       setSelectedSeatId(null);
     } catch {
-      // ignore
     }
   }, [studentUserId]);
 
@@ -331,10 +310,8 @@ export default function SeatReservationScreen() {
       const reservation = {
         id: Date.now().toString(),
 
-        // ✅ الجديد: userId الحقيقي للطالب (مهم للإشعارات)
         studentUserId: uid,
 
-        // ✅ القديم (للتوافق إذا في أجزاء ثانية تقرأه)
         studentId: uid,
 
         studentName,
@@ -343,7 +320,6 @@ export default function SeatReservationScreen() {
         seatNumber: selectedSeat.number,
         seatId: selectedSeat.id,
 
-        // ✅ ربطها بالرحلة المختارة
         tripId: tripHeader.tripId || 0,
         busId: tripHeader.busId || 0,
         driverId: tripHeader.driverId || 0,
@@ -362,10 +338,7 @@ export default function SeatReservationScreen() {
       setReservedSeatIds([selectedSeat.id]);
       setIsLocked(true);
 
-      // ==========================
-      // ✅ إشعارات بعد نجاح الحجز
-      // ==========================
-      // 1) إشعار للطالب
+      
       const studentTitle = language === "ar" ? "تم تأكيد حجزك ✅" : "Reservation Confirmed ✅";
       const studentMsg =
         language === "ar"
@@ -378,7 +351,7 @@ export default function SeatReservationScreen() {
 
       safeNotifyStudent({ title: studentTitle, message: studentMsg, type: "ReservationCreated" });
 
-      // 2) إشعار للأدمن (كل الأدمن) أنه في حجز جديد
+      //  إشعار للأدمن (كل الأدمن) أنه في حجز جديد
       const adminTitle = language === "ar" ? "حجز مقعد جديد 📌" : "New Seat Reservation 📌";
       const adminMsg =
         language === "ar"
@@ -414,12 +387,10 @@ export default function SeatReservationScreen() {
     if (saving) return;
 
     if (reservedSeatIds.length === 0) {
-      // لو كان lock غلط، بس نفك
       setIsLocked(false);
       return;
     }
 
-    // حرر المقعد
     setSeats((prev) =>
       prev.map((s) => (reservedSeatIds.includes(s.id) ? { ...s, status: "free" } : s))
     );
@@ -470,7 +441,6 @@ export default function SeatReservationScreen() {
       language === "ar" ? "تم إلغاء الحجز بناءً على طلبك." : "Your reservation has been cancelled as requested.";
     safeNotifyStudent({ title, message: msg, type: "ReservationCancelled" });
 
-    // كمان للأدمن كإلغاء
     const adminTitle = language === "ar" ? "تم إلغاء حجز ❌" : "Reservation Cancelled ❌";
     const adminMsg =
       language === "ar"

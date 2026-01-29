@@ -9,7 +9,6 @@ import PrimaryButton from "../components/PrimaryButton";
 import colors from "../config/theme";
 import { useLanguage } from "../contexts/LanguageContext";
 
-// 🔗 API
 import { login } from "../api/auth.service";
 import { setAuthToken } from "../api/client";
 
@@ -56,7 +55,6 @@ export default function LoginScreen({ navigation }) {
       const data = await login(email, password);
       console.log("✅ LOGIN RESPONSE:", data);
 
-      // ✅ بعض الباكات ترجع token / Token / accessToken
       const token =
         (data?.token && String(data.token)) ||
         (data?.Token && String(data.Token)) ||
@@ -70,13 +68,10 @@ export default function LoginScreen({ navigation }) {
         throw new Error(language === "ar" ? "لم يتم استلام توكن" : "No token returned");
       }
 
-      // ✅ studentId / id بأكثر من شكل
       const studentId = pickAnyId(data);
 
-      // ✅ خزّني التوكن + بيانات المستخدم (نوحّد المفاتيح)
-      // مهم: احفظي قبل التنقّل
       await AsyncStorage.setItem("@token", token);
-      await AsyncStorage.setItem("token", token); // دعم قديم
+      await AsyncStorage.setItem("token", token); 
       await AsyncStorage.setItem("role", roleRaw);
       await AsyncStorage.setItem("user", JSON.stringify(data));
 
@@ -84,10 +79,8 @@ export default function LoginScreen({ navigation }) {
         await AsyncStorage.setItem("studentId", studentId);
       }
 
-      // ✅ الأهم: خلّي axios يضيف Authorization فورًا
       await setAuthToken(token);
 
-      // ✅ تحقق سريع (خصوصاً للويب) — يساعدنا نعرف إذا المشكلة تخزين ولا طلبات
       const check1 = await AsyncStorage.getItem("token");
       const check2 = await AsyncStorage.getItem("@token");
       console.log("🔐 token saved? token:", !!check1, "@token:", !!check2, "role:", roleRaw, "studentId:", studentId);
@@ -95,7 +88,6 @@ export default function LoginScreen({ navigation }) {
         console.log("🌐 WEB login done - token length:", token.length);
       }
 
-      // ✅ توجيه تلقائي حسب الدور + reset (حتى ما يرجع للّوجين)
       const role = roleRaw;
 
       if (role === "admin") {

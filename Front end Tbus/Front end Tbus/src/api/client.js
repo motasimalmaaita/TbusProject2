@@ -3,7 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 
 const api = axios.create({
-  // ✅ مهم: بدون /Api حتى ما يصير /Api/api
+ 
   baseURL: "http://localhost:5155",
   headers: { "Content-Type": "application/json" },
 });
@@ -94,7 +94,7 @@ export function isTokenExpired(token) {
 api.interceptors.request.use(async (config) => {
   const url = config?.url || "";
 
-  // ✅ token attach
+  //  token attach
   const hasAuth =
     config.headers?.Authorization || api.defaults.headers.common.Authorization;
 
@@ -129,9 +129,7 @@ api.interceptors.response.use(
     const status = err?.response?.status;
 
     if (status === 401) {
-      //await setAuthToken(null);
-     // await AsyncStorage.removeItem("role");
-      //await AsyncStorage.removeItem("user");
+     
     }
 
     return Promise.reject(err);

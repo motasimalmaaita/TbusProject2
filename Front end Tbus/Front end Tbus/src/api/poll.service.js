@@ -2,9 +2,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import api from "./client";
 
-// =======================
-// Helpers
-// =======================
+
 function safeUrl(path) {
   return encodeURI(path);
 }
@@ -64,9 +62,7 @@ function normalizeArray(resData) {
   return [];
 }
 
-// =======================
-// Pickers
-// =======================
+
 export const pickPollId = (p) =>
   toInt(p?.id ?? p?.Id ?? p?.pollId ?? p?.PollId ?? 0) || 0;
 
@@ -95,10 +91,7 @@ export const pickOptionText = (o) =>
 export const pickVoteCount = (o) =>
   toInt(o?.voteCount ?? o?.VoteCount ?? o?.count ?? o?.Count ?? 0);
 
-// =========================
-// GET Active Polls
-// Swagger: GET /api/Poll/Get Active Polls
-// =========================
+
 export async function getActivePolls() {
   try {
     const headers = await authHeaders();
@@ -117,10 +110,6 @@ export async function getActivePolls() {
   }
 }
 
-// =========================
-// GET Options By PollId ✅
-// Swagger: GET /api/Poll/Get:OptionPollsByPollId?id=3
-// =========================
 export async function getOptionsByPollId(pollId) {
   try {
     const headers = await authHeaders();
@@ -129,7 +118,7 @@ export async function getOptionsByPollId(pollId) {
 
     const res = await api.get(safeUrl("/api/Poll/Get:OptionPollsByPollId"), {
       headers: Object.keys(headers).length ? headers : undefined,
-      params: { id: pid, pollId: pid }, // مرونة
+      params: { id: pid, pollId: pid }, 
     });
 
     if (isFailureMessage(res.data)) return [];
@@ -139,14 +128,12 @@ export async function getOptionsByPollId(pollId) {
   }
 }
 
-// Alias واضح للأدمن (نفس الدالة)
+
 export async function getPollOptionsWithCounts(pollId) {
   return getOptionsByPollId(pollId);
 }
 
-// =========================
-// GET Active Polls + Options (with voteCount) ✅
-// =========================
+
 export async function getActivePollsWithOptions() {
   const res = await getActivePolls();
   const polls = normalizeArray(res);
@@ -162,10 +149,7 @@ export async function getActivePollsWithOptions() {
   return withOptions;
 }
 
-// =========================
-// CREATE Poll
-// Swagger: POST /api/Poll/CreatePoll
-// =========================
+
 export async function createPoll(payload) {
   try {
     const headers = await authHeaders();
@@ -190,10 +174,7 @@ export async function createPoll(payload) {
   }
 }
 
-// =========================
-// UPDATE Poll ✅
-// Swagger: PUT /api/Poll/Update:Poll?id=1
-// =========================
+
 export async function updatePoll(id, payload) {
   try {
     const headers = await authHeaders();
@@ -221,10 +202,7 @@ export async function updatePoll(id, payload) {
   }
 }
 
-// =========================
-// VOTE ✅ (Query Params)
-// Swagger: POST /api/Poll/VoteAsync?studentId=2&pollId=15&optionId=4
-// =========================
+
 export async function voteAsync(studentId, pollId, optionId) {
   try {
     const headers = await authHeaders();
@@ -252,10 +230,6 @@ export async function voteAsync(studentId, pollId, optionId) {
   }
 }
 
-// =========================
-// ADD OPTION ✅
-// Swagger: POST /api/Poll/AddOption?pollId=9&option=09:00
-// =========================
 export async function addOption(pollId, optionText) {
   try {
     const headers = await authHeaders();
@@ -280,10 +254,7 @@ export async function addOption(pollId, optionText) {
   }
 }
 
-// =========================
-// CLOSE Poll ✅
-// Swagger: PUT /api/Poll/Close Poll?id=18
-// =========================
+
 export async function closePoll(pollId) {
   try {
     const headers = await authHeaders();
@@ -306,10 +277,7 @@ export async function closePoll(pollId) {
   }
 }
 
-// =========================
-// DELETE ✅
-// Swagger: DELETE /api/Poll/Delete Poll?id=4
-// =========================
+
 export async function deletePoll(id) {
   try {
     const headers = await authHeaders();

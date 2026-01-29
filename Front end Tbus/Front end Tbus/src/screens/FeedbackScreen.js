@@ -19,7 +19,7 @@ import { useLanguage } from "../contexts/LanguageContext";
 import { submitComplaint } from "../api/complaint.service";
 import { submitFeedback } from "../api/feedback.service";
 
-// ✅ Admin notifications (safe)
+//  Admin notifications 
 import { notifyAllAdmins } from "../api/notification.service";
 
 function showAlert(title, message) {
@@ -48,7 +48,7 @@ function pickStudentName(u) {
   );
 }
 
-// ✅ fire-and-forget admin notification
+//  fire-and-forget admin notification
 function notifyAdminsSafe({ senderUserId, title, message, type }) {
   setTimeout(() => {
     notifyAllAdmins({
@@ -98,7 +98,7 @@ export default function FeedbackScreen() {
     try {
       setLoading(true);
 
-      // ✅ Complaint => complaint.service
+      //  Complaint => complaint.service
       if (mode === "Complaint") {
         await submitComplaint({
           studentId,
@@ -119,8 +119,7 @@ export default function FeedbackScreen() {
         return;
       }
 
-      // ✅ Feedback/Suggestion => feedback.service
-      // (نفس جدول Feedback عندك)
+      
       await submitFeedback({
         studentId,
         rating: 5,

@@ -65,7 +65,7 @@ export default function NotificationsScreen({ route }) {
       u?.Id ??
       u?.userId ??
       u?.UserId ??
-      u?.studentId ?? // ✅ مهم للسواقر عندك
+      u?.studentId ?? 
       u?.StudentId ??
       route?.params?.userId ??
       route?.params?.Id ??
@@ -94,7 +94,6 @@ export default function NotificationsScreen({ route }) {
         if (r) setRole(r);
       }
     } catch {
-      // ignore
     }
   }, [user, role]);
 
@@ -108,7 +107,6 @@ export default function NotificationsScreen({ route }) {
       ).toLowerCase();
 
     
-  // داخل load():
 let data = [];
 if (r === "admin") {
   data = await getAllNotificationsAdmin();

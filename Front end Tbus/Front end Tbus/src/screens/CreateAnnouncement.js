@@ -12,8 +12,7 @@ import {
 import { createAnnouncement } from "../api/lostItem.service";
 import { useLanguage } from "../contexts/LanguageContext";
 
-// ✅ Notifications (Fire-and-forget)
-// بدل notifyAllStudents (اللي يعتمد SendToRole) بنستخدم SendToMany Audience
+
 import { notifyAllStudents } from "../api/notification.service";
 
 export default function CreateAnnouncement() {
@@ -24,7 +23,7 @@ export default function CreateAnnouncement() {
   const [bus, setBus] = useState("");
   const [time, setTime] = useState("");
 
-  // ✅ Fire-and-forget (ما بخرب إنشاء الإعلان لو فشل الإشعار)
+  
   const notifyStudentsSafe = (annTitle) => {
     const t = String(annTitle || "").trim();
 
@@ -35,8 +34,7 @@ export default function CreateAnnouncement() {
           language === "ar"
             ? `تم نشر إعلان جديد: ${t || "إعلان"}`
             : `A new announcement was published: ${t || "Announcement"}`,
-        // ✅ أهم نقطة: type لازم يكون رقم 6 (NewAnnouncement)
-        // رح نبعثه كنص "NewAnnouncement" والخدمة رح تحوله لرقم
+        
         type: "NewAnnouncement",
         receiverRole: "Student",
         isRead: false,
@@ -69,7 +67,6 @@ export default function CreateAnnouncement() {
         language === "ar" ? "تم نشر الإعلان ✅" : "Announcement published ✅"
       );
 
-      // ✅ إشعار لكل الطلاب (fire-and-forget)
       notifyStudentsSafe(title);
 
       setTitle("");

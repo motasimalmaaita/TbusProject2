@@ -12,8 +12,8 @@ function mapApiTrip(t) {
     tripId: t.id,
     driverId: t.driverId,
     busId: t.busId,
-    busNumber: "Bus " + t.busId,        // مؤقت
-    route: "Route " + t.busId,          // مؤقت
+    busNumber: "Bus " + t.busId,        
+    route: "Route " + t.busId,         
     date,
     time,
     status:
@@ -27,9 +27,7 @@ function mapApiTrip(t) {
   };
 }
 
-/**
- * GET real driver trips from backend
- */
+
 
 export const getDriverTrips = async (driverId) => {
   const res = await api.get(`/api/Trip/Get:DriverTrips(driverId)?driverId=${driverId}`);

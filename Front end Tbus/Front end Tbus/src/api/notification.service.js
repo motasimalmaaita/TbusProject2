@@ -2,9 +2,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import api from "./client";
 
-/** =========================
- * Helpers
- * ========================= */
+
 function extractError(err) {
   const status = err?.response?.status;
   const data = err?.response?.data;
@@ -105,11 +103,7 @@ function normalizeAudience(audience) {
   return a;
 }
 
-/**
- * Enum mapping (backend):
- * ReservationCreated=0, ReservationCancelled=1, ComplaintSubmitted=2, LostItemReported=3,
- * LostItemStatusUpdated=4, NewPoll=5, NewAnnouncement=6, NewTrip=7
- */
+
 const NotificationTypeMap = {
   ReservationCreated: 0,
   ReservationCancelled: 1,
@@ -128,9 +122,7 @@ function normalizeType(type) {
   return NotificationTypeMap[key] ?? 0;
 }
 
-/** =========================
- * API Calls
- * ========================= */
+
 
 export async function getUserNotifications(userId) {
   try {
@@ -167,10 +159,7 @@ export async function markNotificationAsRead(notificationId) {
   }
 }
 
-/**
- * ✅ POST /api/Notification/SendNotification?userId=9
- * Controller expects: ([FromBody] SendNotificationDto notification, int userId)
- */
+
 export async function sendNotificationToUser(receiverUserId, payload) {
   try {
     const uid = toInt(receiverUserId);
@@ -194,7 +183,7 @@ export async function sendNotificationToUser(receiverUserId, payload) {
     };
 
     const res = await api.post("/api/Notification/SendNotification", body, {
-      // ✅ FIX: لازم userId مش studentId
+     
       params: { userId: uid },
     });
 
@@ -270,26 +259,26 @@ export async function sendNotificationToMany(audience, payload) {
   }
 }
 
-/** ✅ Shortcuts (keeps old ones too) */
+
 export async function notifyAllAdmins(payload) {
-  // ✅ FIX: لازم نعمل Request فعلي
+  
   return sendToRole("Admin", {
     title: payload?.title ?? "T-Bus",
     message: payload?.message ?? "",
-    type: normalizeType(payload?.type ?? 0), // default ReservationCreated
+    type: normalizeType(payload?.type ?? 0), 
     senderUserId: toInt(payload?.senderUserId ?? 0),
     receiverRole: "Admin",
     receiverUserId: 0,
   });
 }
 
-/** Aliases للشاشات */
+
 export async function sendNotificationToStudent(studentUserId, payload) {
   return sendNotificationToUser(studentUserId, { ...payload, receiverRole: "Student" });
 }
 
 export async function sendNotificationToAdmins(payload) {
-  // ✅ FIX: كان body مش معرف
+  
   return sendToRole("Admin", {
     title: payload?.title ?? "T-Bus",
     message: payload?.message ?? "",
@@ -300,7 +289,7 @@ export async function sendNotificationToAdmins(payload) {
   });
 }
 
-/** New shortcut for announcements */
+
 export async function notifyStudentsNewAnnouncement(payload) {
   return sendNotificationToMany("Student", {
     ...payload,
@@ -309,7 +298,7 @@ export async function notifyStudentsNewAnnouncement(payload) {
   });
 }
 
-/** New shortcut for polls */
+
 export async function notifyStudentsNewPoll(payload) {
   return sendNotificationToMany("Student", {
     ...payload,
@@ -318,7 +307,7 @@ export async function notifyStudentsNewPoll(payload) {
   });
 }
 
-/** Unread count helper */
+
 export function countUnread(list) {
   const arr = asArray(list);
   let c = 0;

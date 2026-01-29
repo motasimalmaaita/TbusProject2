@@ -26,10 +26,7 @@ function asArray(data) {
   return [];
 }
 
-/**
- * يجرب أكثر من path (Api/api) ويرجع أول واحد يزبط
- * ✅ تحسين: يرجع آخر خطأ للمساعدة في التشخيص
- */
+
 async function tryRequest(makeCalls) {
   let lastError = null;
 
@@ -39,17 +36,14 @@ async function tryRequest(makeCalls) {
       return { ok: true, data: res?.data };
     } catch (err) {
       lastError = err;
-      // كمّلي
-      // console.log("TRY FAIL:", err?.response?.status, err?.response?.data);
+      
     }
   }
 
   return { ok: false, data: null, error: lastError };
 }
 
-// ==============================
-// ✅ Drivers (Pending / Approve / Reject)
-// ==============================
+
 
 export async function getPendingDrivers() {
   const res = await tryRequest([
@@ -84,9 +78,7 @@ export async function rejectDriver(id) {
   return res.data;
 }
 
-// ==============================
-// ✅ Users (ByRole / GetAll / ById)
-// ==============================
+
 
 export async function getUsersByRole(role) {
   const res = await tryRequest([
@@ -113,11 +105,7 @@ export async function getAllUsers() {
   return asArray(res.data);
 }
 
-/**
- * ✅ مهم لموضوع السائق:
- * يرجع user object فيه name
- * تحسين: لو ما لقى المستخدم، يرجع null بدل ما يطيح الشاشة
- */
+
 export async function getUserById(id) {
   const _id = toInt(id);
   if (!_id) return null;
@@ -128,7 +116,6 @@ export async function getUserById(id) {
   ]);
 
   if (!res.ok) {
-    // إذا كان 404/NotFound نخليها null
     const status = res.error?.response?.status;
     if (status === 404) return null;
 

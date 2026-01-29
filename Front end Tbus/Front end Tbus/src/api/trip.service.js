@@ -1,7 +1,7 @@
 // src/api/trip.service.js
 import api from "./client";
 
-/** استخراج رسالة الخطأ بشكل موحد */
+
 function extractError(err) {
   const data = err?.response?.data;
   return (
@@ -18,7 +18,7 @@ const toInt = (v) => {
   return Number.isFinite(n) ? n : 0;
 };
 
-/** ✅ Trip id حسب Swagger هو id */
+
 export const pickTripId = (obj) =>
   toInt(
     obj?.id ??
@@ -43,13 +43,13 @@ const asArray = (res) => {
   if (Array.isArray(res?.result)) return res.result;
   if (Array.isArray(res?.Result)) return res.Result;
 
-  // أحياناً يرجع { data: [...] } داخل data
+  
   if (Array.isArray(res?.data?.data)) return res.data.data;
 
   return [];
 };
 
-/** ====== GET: All Trips ====== */
+
 export const getAllTrips = async () => {
   try {
     const res = await api.get("/api/Trip/GetAll Trips"); // ✅ فيه مسافة
@@ -59,7 +59,7 @@ export const getAllTrips = async () => {
   }
 };
 
-/** ====== GET: Trip By Id ====== */
+
 export const getTripById = async (id) => {
   try {
     const res = await api.get("/api/Trip/Get:TripBy(Id)", {
@@ -71,7 +71,7 @@ export const getTripById = async (id) => {
   }
 };
 
-/** ====== GET: Driver Trips ====== */
+
 export const getDriverTrips = async (driverID) => {
   try {
     const res = await api.get("/api/Trip/Get:DriverTrips(driverID)", {
@@ -83,7 +83,7 @@ export const getDriverTrips = async (driverID) => {
   }
 };
 
-/** ✅ ضمان صيغة الوقت للباك: yyyy-mm-ddTHH:MM:ss */
+
 const normalizeDateTime = (s) => {
   const v = String(s ?? "").trim();
   if (!v) return "";
@@ -91,7 +91,7 @@ const normalizeDateTime = (s) => {
   return v;
 };
 
-/** ✅ body الصح حسب Swagger */
+
 const buildTripPayload = (trip) => {
   const scheduleTime = normalizeDateTime(
     trip?.scheduleTime ??
@@ -113,7 +113,7 @@ const buildTripPayload = (trip) => {
   return payload;
 };
 
-/** ====== POST: Create Trip ====== */
+
 export const createTrip = async (trip) => {
   try {
     const payload = buildTripPayload(trip);
@@ -125,7 +125,7 @@ export const createTrip = async (trip) => {
   }
 };
 
-/** ====== PUT: Edit Trip ====== */
+
 export const editTrip = async (trip) => {
   try {
     const payload = buildTripPayload(trip);
@@ -140,7 +140,7 @@ export const editTrip = async (trip) => {
   }
 };
 
-/** ====== PUT: Cancel Trip ====== */
+
 export const cancelTrip = async (tripId) => {
   try {
     const id = toInt(tripId);

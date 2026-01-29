@@ -18,7 +18,7 @@ function toInt(v) {
   return Number.isFinite(n) ? n : 0;
 }
 
-// نحاول نطلع التوكن من أي شكل ممكن
+
 function pickToken(data) {
   return (
     data?.token ||
@@ -31,12 +31,12 @@ function pickToken(data) {
   );
 }
 
-// نحاول نطلع user من أي شكل ممكن
+
 function pickUser(data) {
   return data?.user || data?.User || data?.data?.user || data?.data?.User || null;
 }
 
-// نحاول نطلع studentId من أكثر من مكان محتمل
+
 function pickStudentId(data) {
   const user = pickUser(data);
 
@@ -65,11 +65,11 @@ function pickStudentId(data) {
   return fromId;
 }
 
-// (اختياري) لو عندك setAuthToken في client.js
+
 function trySetAuthHeader(token) {
   try {
     if (!token) return;
-    // لو عندك api.defaults موجودة (axios instance)
+ 
     api.defaults.headers.common.Authorization = `Bearer ${token}`;
   } catch {
     // ignore
@@ -86,23 +86,23 @@ export async function login(email, password) {
 
   const data = res?.data ?? {};
 
-  // ✅ خزّن التوكن (لو موجود)
+  //  خزّن التوكن (لو موجود)
   const token = pickToken(data);
   if (token) {
-    // مفاتيح متوافقة مع شغلك القديم
+    
     await AsyncStorage.setItem("@token", token);
     await AsyncStorage.setItem("token", token);
     trySetAuthHeader(token);
   }
 
-  // ✅ خزّن studentId (لو موجود)
+  //  خزّن studentId (لو موجود)
   const studentId = pickStudentId(data);
   if (studentId) {
     await AsyncStorage.setItem("@studentId", String(studentId));
     await AsyncStorage.setItem("studentId", String(studentId));
   }
 
-  // ✅ خزّن user كامل (اختياري مفيد)
+  //  خزّن user كامل (اختياري مفيد)
   const user = pickUser(data);
   const userJson = user ? safeJsonStringify(user) : null;
   if (userJson) {
@@ -110,6 +110,5 @@ export async function login(email, password) {
     await AsyncStorage.setItem("user", userJson);
   }
 
-  // رجّعي نفس الداتا مثل قبل حتى ما نخرب أي شاشة تعتمد عليها
   return data;
 }

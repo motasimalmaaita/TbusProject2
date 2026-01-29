@@ -78,7 +78,6 @@ function pickFeedbackIdSmart(obj) {
 
   let best = 0;
 
-  // ✅ أولوية لأي key فيه كلمة feedback + id
   for (const [k, v] of Object.entries(obj)) {
     const key = String(k || "").toLowerCase();
     if (key.includes("feedback") && key.includes("id")) {
@@ -87,7 +86,6 @@ function pickFeedbackIdSmart(obj) {
     }
   }
 
-  // ✅ بعدها نفتّش داخل nested objects (مثل { feedback: { feedbackId: 8 } })
   for (const v of Object.values(obj)) {
     if (v && typeof v === "object") {
       const nested = pickFeedbackIdSmart(v);
@@ -95,12 +93,11 @@ function pickFeedbackIdSmart(obj) {
     }
   }
 
-  // ✅ كحل أخير: أي id عام (بس نتأكد مش complaintId)
   if (best === 0) {
     for (const [k, v] of Object.entries(obj)) {
       const key = String(k || "").toLowerCase();
       if (!key.includes("id")) continue;
-      if (key.includes("complaint")) continue; // مهم
+      if (key.includes("complaint")) continue; 
       const n = toInt(v);
       if (n > best) best = n;
     }
@@ -145,12 +142,7 @@ function normalizeFeedback(f) {
   };
 }
 
-/**
- * ✅ Web helpers
- * لأن عندكم مسافات بالـ Swagger routes مثل:
- * /api/Feedbacks/Delete Feedback?id=10
- * لازم encodeURI عشان ما يصير 404 على الويب
- */
+
 const API_BASE = "http://localhost:5155";
 
 const asArray = (res) => {
@@ -162,7 +154,6 @@ const asArray = (res) => {
   return [];
 };
 
-// ✅ NEW: اقرأ التوكن من token أو @token (حتى ما يطلع hasToken:false)
 async function getTokenAny() {
   const t1 = await AsyncStorage.getItem("token").catch(() => null);
   if (t1) return t1;
@@ -185,7 +176,6 @@ async function webGetJson(path, token) {
 }
 
 async function webDeleteFeedback(id, token) {
-  // ✅ مطابق Swagger: /api/Feedbacks/Delete Feedback?id=10
   const url = encodeURI(
     `${API_BASE}/api/Feedbacks/Delete Feedback?id=${id}`
   );
@@ -231,13 +221,10 @@ export default function AdminComplaintsAndSuggestions() {
       let feedbacksRes;
 
       if (Platform.OS === "web") {
-        // ✅ للويب: اقرأ التوكن من المفتاحين
         const token = await getTokenAny();
 
-        // complaints (خليها من service زي ما هي)
         complaintsRes = await getAllComplaints();
 
-        // ✅ Swagger: GET /api/Feedbacks/Get:AllFeedbacks
         const raw = await webGetJson("/api/Feedbacks/Get:AllFeedbacks", token);
         feedbacksRes = asArray(raw);
       } else {
@@ -334,7 +321,6 @@ export default function AdminComplaintsAndSuggestions() {
           await deleteFeedback(id);
         }
 
-        // ✅ حذف فوري من الواجهة
         setFeedbacks((prev) => (prev || []).filter((x) => toInt(x.id) !== id));
 
         showAlert(

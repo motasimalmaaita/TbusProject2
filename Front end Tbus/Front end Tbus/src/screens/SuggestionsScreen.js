@@ -20,7 +20,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { getStudentComplaints, submitComplaint } from "../api/complaint.service";
 import { getStudentFeedbacks, submitFeedback } from "../api/feedback.service";
 
-// ✅ Notifications (Admin)
+//  Notifications (Admin)
 import * as notificationApi from "../api/notification.service";
 
 function toInt(v) {
@@ -28,16 +28,12 @@ function toInt(v) {
   return Number.isFinite(n) ? n : 0;
 }
 
-/**
- * ✅ UserId الحقيقي (Users.userId) — هذا اللي لازم يروح للـ Notifications
- */
+
 function pickUserId(u) {
   return toInt(u?.userId ?? u?.UserId ?? u?.id ?? u?.Id ?? 0);
 }
 
-/**
- * ✅ StudentId (Students.studentId) — هذا اللي يروح للـ Complaint/Feedback
- */
+
 function pickStudentId(u) {
   return toInt(u?.studentId ?? u?.StudentId ?? 0);
 }
@@ -62,12 +58,10 @@ export default function SuggestionsScreen() {
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // ✅ IDs from AuthContext
   const studentIdFromCtx = useMemo(() => pickStudentId(user), [user]);
   const senderUserIdFromCtx = useMemo(() => pickUserId(user), [user]);
   const studentNameFromCtx = useMemo(() => pickStudentName(user), [user]);
 
-  // ✅ IDs from AsyncStorage (الأوثق)
   const [studentId, setStudentId] = useState(studentIdFromCtx || 1);
   const [senderUserId, setSenderUserId] = useState(senderUserIdFromCtx || 0);
   const [studentName, setStudentName] = useState(studentNameFromCtx || "");
@@ -88,20 +82,16 @@ export default function SuggestionsScreen() {
         setSenderUserId(uid);
         setStudentName(nm);
       } catch {
-        // ignore
       }
     };
 
     loadUserFromStorage();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ✅ قائمة الشكاوي
   const [complaints, setComplaints] = useState([]);
   const [complaintsLoading, setComplaintsLoading] = useState(false);
   const [complaintsError, setComplaintsError] = useState("");
 
-  // ✅ قائمة الاقتراحات
   const [myFeedbacks, setMyFeedbacks] = useState([]);
   const [myFeedbacksLoading, setMyFeedbacksLoading] = useState(false);
   const [myFeedbacksError, setMyFeedbacksError] = useState("");
@@ -111,10 +101,7 @@ export default function SuggestionsScreen() {
     else Alert.alert(t, message);
   };
 
-  /**
-   * ✅ إشعار للأدمن Fire-and-forget
-   * IMPORTANT: إذا senderUserId مش صحيح => لا نرسل حتى ما يصير 500 FK
-   */
+  
   const notifyAdminsSafe = ({ notifTitle, notifMessage, notifType }) => {
     setTimeout(() => {
       const uid = toInt(senderUserId);
@@ -134,7 +121,6 @@ export default function SuggestionsScreen() {
         isRead: false,
       };
 
-      // ✅ الأفضل عندك: SendNotificationToMany?Audience=Admin
       const fnMany =
         notificationApi?.sendNotificationToMany ||
         notificationApi?.sendToMany ||
@@ -145,7 +131,6 @@ export default function SuggestionsScreen() {
         return;
       }
 
-      // ✅ fallback: SendToRole(Admin)
       const fnRole =
         notificationApi?.notifyAllAdmins ||
         notificationApi?.sendToRole ||
@@ -154,10 +139,8 @@ export default function SuggestionsScreen() {
 
       if (typeof fnRole === "function") {
         try {
-          // لو كان (role, payload)
           fnRole("Admin", payload).catch?.(() => {});
         } catch {
-          // لو كان (payload) فقط
           fnRole(payload).catch?.(() => {});
         }
       }
@@ -194,12 +177,10 @@ export default function SuggestionsScreen() {
 
   useEffect(() => {
     if (type === "complaint") loadComplaints();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type, studentId]);
 
   useEffect(() => {
     if (type === "suggestion") loadMyFeedbacks();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [type, studentId]);
 
   const handleSubmit = async () => {
@@ -221,7 +202,6 @@ export default function SuggestionsScreen() {
           description: content.trim(),
         });
 
-        // ✅ إشعار للأدمن بعد النجاح
         notifyAdminsSafe({
           notifType: "ComplaintSubmitted",
           notifTitle: "New Complaint",
@@ -235,7 +215,6 @@ export default function SuggestionsScreen() {
         return;
       }
 
-      // ===== Suggestion (Feedback) =====
       const comment = `${title.trim()}\n${content.trim()}`;
 
       await submitFeedback({
@@ -244,9 +223,8 @@ export default function SuggestionsScreen() {
         comment,
       });
 
-      // ✅ إشعار للأدمن بعد النجاح
       notifyAdminsSafe({
-        notifType: "ComplaintSubmitted", // ✅ safest enum موجود
+        notifType: "ComplaintSubmitted", 
         notifTitle: "New Suggestion",
         notifMessage: `New suggestion from ${who}: ${title.trim()}`,
       });

@@ -59,7 +59,6 @@ export default function MyTrips({ navigation }) {
   const filteredTrips = useMemo(() => {
     const list = Array.isArray(trips) ? trips : [];
 
-    // ✅ فرز بسيط حسب التاريخ والوقت لو متوفر
     const sorted = [...list].sort((a, b) => {
       const da = new Date(
         `${a.date || ""}T${(a.time || "00:00").slice(0, 5)}`
@@ -79,9 +78,7 @@ export default function MyTrips({ navigation }) {
     if (activeTab === "upcoming") {
       return sorted.filter((t) => {
         const d = t.date || "";
-        // أي تاريخ بعد اليوم = upcoming
         if (d && d > todayKey) return true;
-        // اليوم لكن لم تبدأ = تعتبر ضمن القادمة/اليوم (حسب تصميمك)
         return d === todayKey && t.status === "Not Started";
       });
     }
@@ -89,9 +86,7 @@ export default function MyTrips({ navigation }) {
     if (activeTab === "past") {
       return sorted.filter((t) => {
         const d = t.date || "";
-        // أي تاريخ قبل اليوم = past
         if (d && d < todayKey) return true;
-        // أو status مكتملة حتى لو اليوم
         return d === todayKey && t.status === "Completed";
       });
     }
@@ -106,7 +101,7 @@ export default function MyTrips({ navigation }) {
       case "Completed":
         return colors.success;
       case "Cancelled":
-        return colors.danger; // ✅ جديد
+        return colors.danger; 
       case "Not Started":
       default:
         return colors.muted;

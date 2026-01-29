@@ -9,7 +9,7 @@ async function authHeaders() {
 }
 
 function safeUrl(path) {
-  // يحافظ على المسافات وباقي الحروف بشكل صحيح
+
   return encodeURI(path);
 }
 
@@ -25,7 +25,7 @@ function extractError(err) {
   return { status, msg, data };
 }
 
-// pick helpers (لا تغيّرهم عشان ما نخرب شغل الشاشات)
+
 export const pickId = (x) =>
   x?.id ??
   x?.Id ??
@@ -62,17 +62,12 @@ export async function getAllLostItems() {
   }
 }
 
-// =========================
-// GET LOST ITEMS BY STUDENT (لشاشة الطالب)
-// لو ما كان موجود endpoint عندك، بنعمل fallback من GetAllLostItems ونفلتر
-// =========================
+
 export async function getLostItemsByStudentId(studentId) {
   const sid = Number(studentId);
   if (!sid) return [];
 
-  // ✅ إذا عندك endpoint مخصص حطيه هون (اختياري)
-  // مثال (عدليه إذا عندكم بالسواجر):
-  // /api/LostItem/Get:LostItemsByStudentId?studentId=2
+  
   const candidatePaths = [
     "/api/LostItem/Get:LostItemsByStudentId",
     "/api/LostItem/GetLostItemsByStudentId",
@@ -87,11 +82,11 @@ export async function getLostItemsByStudentId(studentId) {
         const data = res?.data;
         return Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
       } catch (e) {
-        // جرّبي المسار التالي
+    
       }
     }
 
-    // fallback: فلترة من الكل
+  
     const all = await getAllLostItems();
     const arr = Array.isArray(all) ? all : Array.isArray(all?.data) ? all.data : [];
     return arr.filter((x) => Number(pickStudentId(x)) === sid);
@@ -101,10 +96,7 @@ export async function getLostItemsByStudentId(studentId) {
   }
 }
 
-// =========================
-// REPORT LOST ITEM (Student)
-// (خليه مثل ما هو - لأنه شغال عندك)
-// =========================
+
 export async function reportLostItem({ studentId, description, dateReported, status }) {
   const payload = {
     Id: 0,
@@ -124,17 +116,14 @@ export async function reportLostItem({ studentId, description, dateReported, sta
   }
 }
 
-// =========================
-// UPDATE STATUS (Admin)
-// أحيانًا الباك بده status أو stutes — بنجرب الاثنين بدون ما نكسر شي
-// =========================
+
 export async function updateLostItemStatus(itemId, status) {
   const headers = await authHeaders();
   const idNum = Number(itemId);
 
   const path = "/api/LostItem/Update LostItem Status";
 
-  // جرّبي أولاً status
+  
   try {
     const res = await api.put(
       safeUrl(path),
@@ -145,34 +134,29 @@ export async function updateLostItemStatus(itemId, status) {
   } catch (err1) {
     const e1 = extractError(err1);
 
-    // لو 400/404 ممكن الباك بده stutes بدل status
+    
     try {
       const res2 = await api.put(
         safeUrl(path),
         null,
-        { headers, params: { itemId: idNum, stutes: status } } // fallback
+        { headers, params: { itemId: idNum, stutes: status } } 
       );
       return res2.data;
     } catch (err2) {
       const e2 = extractError(err2);
-      // أعطي الرسالة الأوضح
+      
       throw new Error(e2?.msg || e1?.msg || "Failed to update status");
     }
   }
 }
 
-// =========================
-// DELETE LOST ITEM (Admin)
-// Swagger عندك: DELETE /api/LostItem/Delete LostItem?id=2017
-// المشكلة: بعض الأحيان بالفرونت يطلع 404 بسبب route spacing / naming
-// فبنجرّب أكثر من route بدون ما نخرب الشغل
-// =========================
+
 export async function deleteLostItem(id) {
   const headers = await authHeaders();
   const idNum = Number(id);
 
   const candidates = [
-    "/api/LostItem/Delete LostItem",      // ✅ نفس swagger
+    "/api/LostItem/Delete LostItem",      //  نفس swagger
     "/api/LostItem/Delete%20LostItem",    // نفس الشي لكن صريح
     "/api/LostItem/DeleteLostItem",       // fallback
     "/api/LostItem/Delete",               // fallback
@@ -184,15 +168,15 @@ export async function deleteLostItem(id) {
     try {
       const res = await api.delete(safeUrl(p), {
         headers,
-        params: { id: idNum }, // ✅ id query param
+        params: { id: idNum }, 
       });
       return res.data;
     } catch (err) {
       lastErr = err;
       const { status } = extractError(err);
-      // لو مش 404 غالبًا خطأ حقيقي (401/500) فبطلّي
+      
       if (status && status !== 404) break;
-      // غير هيك جرّبي المسار التالي
+
     }
   }
 
@@ -201,9 +185,6 @@ export async function deleteLostItem(id) {
   throw new Error(msg);
 }
 
-// ======================================================
-// ========== ANNOUNCEMENTS USING LOSTITEM TABLE ========
-// ======================================================
 
 export async function createFoundAnnouncement({ title, message, busNumber, time, adminStudentId = 1 }) {
   const desc =

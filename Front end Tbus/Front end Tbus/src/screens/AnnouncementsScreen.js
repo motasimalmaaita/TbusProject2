@@ -25,12 +25,10 @@ import {
 import colors from "../config/theme";
 import { useLanguage } from "../contexts/LanguageContext";
 
-// ✅ Notifications (Fire-and-forget)
 import { notifyAllStudents } from "../api/notification.service";
 
 let useAuthSafe = null;
 try {
-  // eslint-disable-next-line global-require
   useAuthSafe = require("../contexts/AuthContext")?.useAuth;
 } catch (e) {
   useAuthSafe = null;
@@ -100,7 +98,6 @@ export default function AnnouncementsScreen() {
   const [announcements, setAnnouncements] = useState([]);
   const [search, setSearch] = useState("");
 
-  // ✅ Admin publish form
   const [newTitle, setNewTitle] = useState("");
   const [newMessage, setNewMessage] = useState("");
   const [publishing, setPublishing] = useState(false);
@@ -209,7 +206,7 @@ export default function AnnouncementsScreen() {
 
       showAlert(t.success, t.published);
 
-      // ✅ إشعار لكل الطلاب
+      // إشعار لكل الطلاب
       notifyStudentsSafe(language, title);
 
       setNewTitle("");

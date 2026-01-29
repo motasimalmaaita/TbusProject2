@@ -31,7 +31,6 @@ export default function StudentHomeScreen({ navigation, route }) {
   const [showContactModal, setShowContactModal] = useState(false);
 
   const goNotifications = async () => {
-    // نحاول نمرر user/role وإذا مش موجودين نقرأهم من AsyncStorage
     try {
       let u = user;
       if (!u) {
@@ -62,7 +61,7 @@ export default function StudentHomeScreen({ navigation, route }) {
         </View>
 
         <View style={{ flexDirection: "row", gap: 10 }}>
-          {/* ✅ زر الإشعارات */}
+          {/* زر الإشعارات */}
           <TouchableOpacity style={styles.notifyBtn} onPress={goNotifications}>
             <Text style={styles.notifyText}>
               {language === "ar" ? "الإشعارات" : "Notifications"}

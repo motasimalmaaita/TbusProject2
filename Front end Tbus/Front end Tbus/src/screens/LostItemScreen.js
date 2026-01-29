@@ -44,10 +44,8 @@ export default function LostItemScreen() {
   const [itemName, setItemName] = useState("");
   const [description, setDescription] = useState("");
 
-  // ✅ Bus Number OR Driver Name
   const [busOrDriver, setBusOrDriver] = useState("");
 
-  // ✅ بدل نصّ فقط: نخزن Date object
   const [lostDateTime, setLostDateTime] = useState(null);
 
   const [phone, setPhone] = useState("");
@@ -56,11 +54,9 @@ export default function LostItemScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [myReports, setMyReports] = useState([]);
 
-  // ✅ DateTimePicker UI state (mobile)
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [showTimePicker, setShowTimePicker] = useState(false);
 
-  // ===== Flash message =====
   const [flash, setFlash] = useState({ type: "", text: "" });
   const showMsg = (type, text) => {
     setFlash({ type, text });
@@ -72,7 +68,6 @@ export default function LostItemScreen() {
     setTimeout(() => setFlash({ type: "", text: "" }), 2200);
   };
 
-  // ✅ حاول يجيب studentId تلقائيًا من AsyncStorage (بدون ما نمنع إدخال يدوي)
   useEffect(() => {
     const loadUserFromStorage = async () => {
       try {
@@ -82,30 +77,21 @@ export default function LostItemScreen() {
         const sid = pickStudentIdFromUser(u);
         if (sid) setStudentId(String(sid));
       } catch {
-        // ignore
       }
     };
     loadUserFromStorage();
   }, []);
 
-  /**
-   * ✅ FIX 404:
-   * - جرّبي دالتك getLostItemsByStudentId
-   * - إذا 404 → استخدمي Swagger endpoint:
-   *   GET /api/LostItem/Get:LostItemsByStudent?studentId=2
-   */
   async function getLostItemsByStudent_SAFE(sid) {
-    // 1) try existing service
     try {
       const res = await getLostItemsByStudentId(sid);
       return Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : [];
     } catch (e) {
       const code = e?.response?.status;
-      if (code && code !== 404) throw e; // أي خطأ غير 404 خليّه يطلع
-      // 404 => fallback
+      if (code && code !== 404) throw e; 
     }
 
-    // 2) fallback to swagger endpoint
+
     const res2 = await api.get("/api/LostItem/Get:LostItemsByStudent", {
       params: { studentId: sid },
     });
@@ -113,7 +99,7 @@ export default function LostItemScreen() {
     return Array.isArray(data2) ? data2 : Array.isArray(data2?.data) ? data2.data : [];
   }
 
-  // ===== Load My Reports =====
+ 
   const loadMyReports = async () => {
     const id = toInt(studentId);
     if (!id) {
@@ -153,10 +139,8 @@ export default function LostItemScreen() {
 
   useEffect(() => {
     loadMyReports();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ===== Send Notification to Admins =====
   const notifyAdminsSafe = (info) => {
     const sid = Number(info?.studentId) || 0;
     const nm = safeTrim(info?.itemName);
@@ -171,7 +155,6 @@ export default function LostItemScreen() {
         ? `تم إرسال بلاغ مفقودات جديد.\nرقم الطالب: ${sid}\nالعنصر: ${nm || "-"}\nالباص/السائق: ${bd || "-"}\nهاتف: ${ph || "-"}`
         : `A new lost item report was submitted.\nStudent ID: ${sid}\nItem: ${nm || "-"}\nBus/Driver: ${bd || "-"}\nPhone: ${ph || "-"}`;
 
-    // ✅ Fire-and-forget
     setTimeout(() => {
       sendNotificationToMany("Admin", {
         title,
@@ -208,7 +191,6 @@ export default function LostItemScreen() {
     merged.setMilliseconds(0);
     setLostDateTime(merged);
 
-    // بعد التاريخ نفتح الوقت
     setShowTimePicker(true);
   };
 
@@ -225,7 +207,6 @@ export default function LostItemScreen() {
     setLostDateTime(base);
   };
 
-  // ===== Submit Report =====
   const onSubmit = async () => {
     const sid = toInt(studentId);
     const nm = safeTrim(itemName);
@@ -241,14 +222,12 @@ export default function LostItemScreen() {
       return;
     }
 
-    // ✅ Format description for admin parsing
     const formattedDesc =
       `Item:${nm} | ` +
       `Desc:${ds} | ` +
       `BusOrDriver:${bd} | ` +
       `Phone:${ph}`;
 
-    // ✅ تاريخ + وقت (ISO)
     let dateReported = null;
     if (lostDateTime instanceof Date && !Number.isNaN(lostDateTime.getTime())) {
       dateReported = lostDateTime.toISOString();
@@ -267,7 +246,6 @@ export default function LostItemScreen() {
 
       showMsg("success", t("تم إرسال البلاغ ✅", "Report submitted ✅"));
 
-      // 🔔 Send notification to Admin
       notifyAdminsSafe({
         studentId: sid,
         itemName: nm,
@@ -275,7 +253,6 @@ export default function LostItemScreen() {
         phone: ph,
       });
 
-      // Reset form
       setItemName("");
       setDescription("");
       setBusOrDriver("");
@@ -331,7 +308,7 @@ export default function LostItemScreen() {
       </Text>
       <TextInput value={busOrDriver} onChangeText={setBusOrDriver} style={styles.input} />
 
-      {/* ✅ Date + Time Picker */}
+      {}
       <Text style={styles.label}>{t("تاريخ ووقت الفقدان", "Lost date & time")}</Text>
 
       {Platform.OS === "web" ? (

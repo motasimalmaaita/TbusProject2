@@ -136,7 +136,7 @@ export async function getAllAnnouncements() {
       { url: "/api/Announcement/Get:AllAnnouncements", config: { headers } },
       { url: "/api/AnnouncementService/GetAllAnnouncements", config: { headers } },
       { url: "/api/AnnouncementService/GetAll", config: { headers } },
-      // أحياناً تكون نفس المسار بدون حماية:
+      
       { url: "/api/Announcement/GetAll" },
       { url: "/api/Announcements/GetAll" },
     ];
@@ -185,7 +185,7 @@ export async function createAnnouncement(payload) {
   }
 }
 
-// PUT update announcement (إذا موجود)
+// PUT update announcement 
 export async function updateAnnouncement(id, payload) {
   try {
     const headers = await authHeaders();
@@ -231,7 +231,7 @@ export async function deleteAnnouncement(id) {
       { url: `/api/Announcements/Delete?id=${encodeURIComponent(annId)}`, config: { headers } },
       { url: `/api/AnnouncementService/DeleteAnnouncement?id=${encodeURIComponent(annId)}`, config: { headers } },
 
-      // أحياناً يكون المسار هيك:
+     
       { url: `/api/Announcement/${encodeURIComponent(annId)}`, config: { headers } },
       { url: `/api/Announcements/${encodeURIComponent(annId)}`, config: { headers } },
     ];

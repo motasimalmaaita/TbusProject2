@@ -18,12 +18,10 @@ import LanguageSwitcher from "../components/LanguageSwitcher";
 import colors from "../config/theme";
 import { useLanguage } from "../contexts/LanguageContext";
 
-// ✅ نستخدم الخدمات الموجودة (بدون ما نلمس ملفات ثانية)
 import { getAllComplaints } from "../api/complaint.service";
 import { getActivePolls } from "../api/poll.service";
 import { getAllTrips } from "../api/trip.service";
 
-// ✅ NEW Notifications
 import { countUnread, getAllNotificationsAdmin } from "../api/notification.service";
 
 const asArray = (res) => {
@@ -45,7 +43,6 @@ export default function AdminDashboard({ navigation, route }) {
   const { language, t } = useLanguage();
   const { width } = useWindowDimensions();
 
-  // ✅ نقرأ user من route أو من AsyncStorage
   const [user, setUser] = useState(route?.params?.user || null);
   const userEmail =
     route?.params?.userEmail ||
@@ -53,7 +50,7 @@ export default function AdminDashboard({ navigation, route }) {
     user?.Email ||
     "admin@just.edu.jo";
 
-  const [showContactModal, setShowContactModal] = useState(false); // (كما هو)
+  const [showContactModal, setShowContactModal] = useState(false); 
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -64,7 +61,6 @@ export default function AdminDashboard({ navigation, route }) {
   const numberSize = isWide ? 22 : 24;
   const labelSize = isWide ? 11 : 12;
 
-  // ✅ stats من الدمج الحقيقي
   const [stats, setStats] = useState({
     totalReservations: 0,
     activeBuses: 0,
@@ -74,7 +70,6 @@ export default function AdminDashboard({ navigation, route }) {
     pendingComplaints: 0,
   });
 
-  // ✅ NEW: badge unread
   const [unreadNoti, setUnreadNoti] = useState(0);
 
   const loadUserIfNeeded = useCallback(async () => {
@@ -84,13 +79,11 @@ export default function AdminDashboard({ navigation, route }) {
         if (raw) setUser(JSON.parse(raw));
       }
     } catch {
-      // ignore
     }
   }, [user]);
 
   const loadNotificationsBadge = useCallback(async () => {
     try {
-      // للأدمن بنجيب كل إشعارات الأدمن ثم نحسب unread
       const all = await getAllNotificationsAdmin().catch(() => []);
       setUnreadNoti(countUnread(all));
     } catch {
@@ -105,7 +98,6 @@ export default function AdminDashboard({ navigation, route }) {
 
       await loadUserIfNeeded();
 
-      // ✅ نجيب البيانات بشكل آمن (أي endpoint يفشل ما بكسر الداش)
       const [tripsRes, complaintsRes, pollsRes] = await Promise.all([
         getAllTrips().catch(() => []),
         getAllComplaints().catch(() => []),
@@ -116,16 +108,13 @@ export default function AdminDashboard({ navigation, route }) {
       const complaints = asArray(complaintsRes);
       const polls = asArray(pollsRes);
 
-      // ✅ Pending Complaints
       const pendingComplaints = complaints.filter((c) => {
         const s = normalizeStatus(c?.status ?? c?.Status);
         return s.includes("pending") || s.includes("open") || s === "new";
       }).length;
 
-      // ✅ Today Polls
       const todayPolls = polls.length;
 
-      // ✅ Daily Poll Yes/No
       let dailyPollYes = 0;
       let dailyPollNo = 0;
 
@@ -152,7 +141,6 @@ export default function AdminDashboard({ navigation, route }) {
             0
         ) || 0;
 
-      // ✅ Active Buses fallback من trips
       const activeBusesFallback = (() => {
         const ids = new Set();
         for (const x of trips) {
@@ -163,7 +151,7 @@ export default function AdminDashboard({ navigation, route }) {
       })();
 
       setStats({
-        totalReservations: 0, // لما تربطي reservations خليها من endpoint الحجوزات
+        totalReservations: 0, 
         activeBuses: activeBusesFallback,
         todayPolls,
         dailyPollYes,
@@ -171,7 +159,6 @@ export default function AdminDashboard({ navigation, route }) {
         pendingComplaints,
       });
 
-      // ✅ حدّث badge للإشعارات بنفس الوقت
       await loadNotificationsBadge();
     } catch (e) {
       setError(e?.message || "Failed to load stats");
@@ -184,7 +171,6 @@ export default function AdminDashboard({ navigation, route }) {
     loadStats();
   }, []);
 
-  // ✅ Polling خفيف للbadge كل 25 ثانية (اختياري) — لا يضر لو فشل
   useEffect(() => {
     const timer = setInterval(() => {
       loadNotificationsBadge();

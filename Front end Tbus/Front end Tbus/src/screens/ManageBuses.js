@@ -26,9 +26,7 @@ import {
 
 const DUMMY_DRIVERS = ["أحمد علي", "محمد حسن", "خالد عمر", "علي أحمد", "حسن محمد"];
 
-// ✅ Local meta (driver + busNumber) since backend doesn't expose driver & sometimes busNumber
 const BUS_META_KEY = "@admin_bus_meta";
-// shape: { [busId]: { driver: string, busNumber: string } }
 
 export default function ManageBuses() {
   const [buses, setBuses] = useState([]);
@@ -38,15 +36,13 @@ export default function ManageBuses() {
   const [editingBusId, setEditingBusId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
-  // Edit form (UI)
   const [newDriver, setNewDriver] = useState("");
   const [newSeats, setNewSeats] = useState("");
-  const [newBusNumberEdit, setNewBusNumberEdit] = useState(""); // ✅ editable bus number (optional)
+  const [newBusNumberEdit, setNewBusNumberEdit] = useState(""); 
 
-  // Add form (UI)
   const [showAddBus, setShowAddBus] = useState(false);
   const [newBusNumber, setNewBusNumber] = useState("");
-  const [newBusDriver, setNewBusDriver] = useState(""); // UI only (stored locally)
+  const [newBusDriver, setNewBusDriver] = useState(""); 
   const [newBusSeats, setNewBusSeats] = useState("");
 
   const showAlert = (title, message) => {
@@ -69,7 +65,6 @@ export default function ManageBuses() {
     } catch {}
   };
 
-  // normalize any bus object from backend
   const normalizeBus = (b) => {
     const id = b?.id ?? b?.Id ?? b?.busId ?? b?.BusId;
     const busNumber =
@@ -77,7 +72,6 @@ export default function ManageBuses() {
     const capacity =
       b?.capacity ?? b?.Capacity ?? b?.totalSeats ?? b?.TotalSeats ?? 0;
 
-    // driver isn't in swagger -> keep for UI if exists
     const driver = b?.driver ?? b?.Driver ?? "";
 
     return {
@@ -127,12 +121,10 @@ export default function ManageBuses() {
     }
   };
 
-  // first load
   useEffect(() => {
     loadBuses();
   }, []);
 
-  // reload whenever screen is focused
   useFocusEffect(
     useCallback(() => {
       loadBuses(true);
@@ -172,8 +164,7 @@ export default function ManageBuses() {
     const editedBusNumber = (newBusNumberEdit || "").trim();
     const finalBusNumber = editedBusNumber || bus.busNumber || `Bus ${bus.id}`;
 
-    // swagger body:
-    // { id, busNumber, route, currentLocation, capacity, availableSeats }
+    
     const payload = {
       id: bus.id,
       busNumber: finalBusNumber,
@@ -190,7 +181,6 @@ export default function ManageBuses() {
       setLoading(true);
       await updateBus(bus.id, payload);
 
-      // ✅ store locally (driver + busNumber)
       const meta = await readBusMeta();
       meta[bus.id] = {
         ...(meta[bus.id] || {}),
@@ -199,7 +189,6 @@ export default function ManageBuses() {
       };
       await writeBusMeta(meta);
 
-      // Update UI immediately
       setBuses((prev) =>
         prev.map((x) =>
           x.id === bus.id
@@ -226,7 +215,6 @@ export default function ManageBuses() {
     }
   };
 
-  // ========= Delete (SAFE) =========
   const safeDeleteBus = async (bus) => {
     if (deletingId) return;
     setDeletingId(bus.id);
@@ -250,7 +238,6 @@ export default function ManageBuses() {
       await deleteBus(bus.id);
       setBuses((prev) => prev.filter((x) => x.id !== bus.id));
 
-      // ✅ remove local meta
       const meta = await readBusMeta();
       if (meta?.[bus.id]) {
         delete meta[bus.id];
@@ -279,7 +266,6 @@ export default function ManageBuses() {
     ]);
   };
 
-  // ========= Add =========
   const handleAddBus = async () => {
     const seats = Number(newBusSeats);
     const busNumber = newBusNumber.trim();
@@ -302,11 +288,8 @@ export default function ManageBuses() {
       setLoading(true);
       await addBus(payload);
 
-      // reload from server to get real id
       await loadBuses(true);
 
-      // ✅ save driver + busNumber locally for the newly created bus
-      // We don't know id from response (backend), so we try to match by busNumber
       try {
         const meta = await readBusMeta();
         const found = buses

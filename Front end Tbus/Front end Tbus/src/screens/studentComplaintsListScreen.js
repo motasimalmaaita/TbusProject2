@@ -52,7 +52,6 @@ export default function ComplaintsListScreen({ route }) {
   useEffect(() => {
     setLoading(true);
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [studentId]);
 
   const onRefresh = () => {
